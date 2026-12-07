@@ -95,10 +95,28 @@ Academic Focus:
 PROFESSIONAL EXPERIENCE
 =====================================================================
 
---- Nextbase Solutions — AI Automation Engineer ---
-May 2025 — Present | Surat, India
+--- Freelance AI & Automation Engineer (Upwork and direct clients) ---
+Jan 2026 — Present | Remote
 
-Role Overview: Leading design and implementation of agentic AI platforms
+Current role. Works directly with international clients on production
+automation systems built in custom code (not fragile no-code chains).
+
+Key engagements:
+- Future Fulfilment B.V. (Netherlands), Mar 2026 — Present: primary engineer
+  (649 of 960 commits) of an 8-service operations platform (~186K lines of
+  TypeScript and Python, 194 API routes, 118 test files) that runs warehouse,
+  returns and customer-support operations for a fulfilment centre serving
+  ~350 web-shop sellers. See Project 11.
+- Smollan Kenya, Jul 2026 — Aug 2026: built a deterministic multi-client
+  billing automation system for the finance team. It replaced a
+  hand-maintained monthly Excel process, writes auditable formula-driven
+  workbooks, was validated to the cent against the finance team's reference
+  workbook, and is deployed on Google Cloud Run.
+
+--- Nextbase Solutions — AI Automation Engineer ---
+May 2025 — Jul 2026 | Surat, India
+
+Role Overview: Led design and implementation of agentic AI platforms
 for media automation, website generation, and workflow orchestration.
 
 Key Responsibilities:
@@ -554,7 +572,7 @@ This portfolio website is built with:
 
 Website Sections:
 - Hero: Cinematic introduction with animated typography
-- Experience: Auto-sliding marquee showing work history at Nextbase Solutions, Stypix, and Coderbabu Infotech
+- Experience: Stacking cards showing work history: freelance (Jan 2026 — present), Nextbase Solutions, Stypix, and Coderbabu Infotech
 - Skills: Interactive 2D physics sandbox where tech skill icons bounce, collide, and can be dragged around (built with Matter.js)
 - Projects: Bento-box grid of 15 projects (5 flagship 3PL platform products first) with an interactive wheel carousel for browsing project screenshots, metrics and descriptions
 - Contact: Brutalist terminal-style contact form powered by Web3Forms API
