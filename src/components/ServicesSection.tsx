@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Bot, Server, Workflow, Cpu, ArrowUpRight, ChevronRight } from "lucide-react";
+import { useLenis } from "lenis/react";
 
 /* ================================================================== */
 /*  SERVICE DATA                                                       */
@@ -13,7 +14,7 @@ const SERVICES = [
     number: "01",
     title: "AI Automation",
     description: "End-to-end AI pipelines that replace manual workflows with intelligent agents.",
-    tags: ["OpenAI", "Gemini", "ComfyUI"],
+    tags: ["OpenAI", "Gemini", "Vertex AI", "ComfyUI"],
   },
   {
     icon: Workflow,
@@ -27,14 +28,14 @@ const SERVICES = [
     number: "03",
     title: "Backend Engineering",
     description: "Scalable APIs and microservices built for high throughput at production scale.",
-    tags: ["Python", "FastAPI", "PostgreSQL"],
+    tags: ["Python", "FastAPI", "Firestore", "PostgreSQL"],
   },
   {
     icon: Cpu,
     number: "04",
     title: "AI Integration",
     description: "Embedding AI capabilities into existing products — LLMs to computer vision.",
-    tags: ["APIs", "Webhooks", "Real-time"],
+    tags: ["Next.js", "APIs", "Webhooks", "Real-time"],
   },
 ];
 
@@ -126,6 +127,7 @@ function ServicePanel({
 /*  SERVICES SECTION                                                   */
 /* ================================================================== */
 export function ServicesSection() {
+  const lenis = useLenis();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
 
@@ -204,7 +206,13 @@ export function ServicesSection() {
               animate={inView ? { opacity: 1 } : {}}
               transition={{ delay: 1 }}
             >
-              <button className="group flex items-center gap-4 text-white/50 hover:text-white transition-colors duration-300">
+              <button
+                onClick={() => {
+                  if (lenis) lenis.scrollTo("#skills", { duration: 1.5 });
+                  else document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="group flex items-center gap-4 text-white/50 hover:text-white transition-colors duration-300"
+              >
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em]">View tech stack</span>
                 <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>

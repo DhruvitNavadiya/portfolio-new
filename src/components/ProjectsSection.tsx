@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import { useLenis } from "lenis/react";
 import {
   motion,
   useInView,
@@ -11,7 +12,192 @@ import { ArrowUpRight, Github, ExternalLink, X, ChevronUp, ChevronDown } from "l
 /* ================================================================== */
 /*  PROJECT DATA                                                       */
 /* ================================================================== */
-const PROJECTS = [
+export interface ProjectImage {
+  src?: string;
+  bg?: string;
+  label: string;
+  desc: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  short: string;
+  description: string;
+  tags: string[];
+  stats: { label: string; value: string }[];
+  category: string;
+  year: string;
+  link: string;
+  github: string;
+  gradient: string;
+  accentColor: string;
+  images: ProjectImage[];
+  colSpan: string;
+  rowSpan: string;
+}
+
+const PROJECTS: Project[] = [
+  {
+    id: "ops-command-hub",
+    title: "3PL AI Operations & Finance Hub",
+    short: "Omnichannel AI support, hybrid finance reconciliation, in-house e-signatures, HR and live parcel-sorter operations — 245 API routes & 42 screens",
+    description:
+      "The enterprise command centre at the core of a 10-app Dutch 3PL fulfilment platform serving ~350 e-commerce brands (~334k platform LOC, ~$27/month total cloud run-cost). Combines an omnichannel inbox (Gmail Pub/Sub, Twilio WhatsApp, Seller Portal tickets) with Vertex Gemini Flash-to-Pro reply drafting, 768-dim Firestore vector RAG over sent replies, a self-learning human-gated knowledge base, an OpenUI generative assistant and Cloud Tasks delayed-send undo. Finance runs on deterministic rules plus a Gemini Supplier Identity Judge over Moneybird bank sync, with staged receivables dunning and formal-notice PDFs. Also includes an in-house SHA-256 OTP e-signature flow (replacing DocuSign), ATS recruitment with automatic WMS account provisioning, pack-mistake quality analytics, and a live parcel-sorter monitor ingesting 500-scan batches.",
+    tags: ["Next.js", "TypeScript", "Vertex AI", "Firestore", "Cloud Tasks", "Twilio", "Moneybird", "Gmail API"],
+    stats: [{ label: "API Routes", value: "245" }, { label: "Lines of Code", value: "190k" }, { label: "Test Files", value: "170" }],
+    category: "Enterprise AI Platform",
+    year: "2026",
+    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
+    github: "#",
+    gradient: "from-white/[0.08] via-white/[0.04] to-white/[0.01]",
+    accentColor: "rgba(255,255,255,0.08)",
+    images: [
+      { src: "/projects/ops-command-hub/dashboard-overview.webp", label: "Command Dashboard", desc: "The operations landing page: live support load, open investigations, finance backlog and warehouse health in one view, gated by per-person module permissions." },
+      { src: "/projects/ops-command-hub/support-workspace.webp", label: "AI Support Workspace", desc: "Unified omnichannel inbox across Gmail, WhatsApp and portal tickets. Vertex Gemini drafts replies grounded in a vector index of previously sent answers, with a human always approving before send." },
+      { src: "/projects/ops-command-hub/queries-investigations.webp", label: "Carrier Investigations", desc: "Case board for damaged, missing and delayed parcels, tracking each investigation from seller submission through carrier response to final resolution." },
+      { src: "/projects/ops-command-hub/bank-transactions.webp", label: "Bank Reconciliation", desc: "Moneybird bank-sync backlog where deterministic matching rules resolve most transactions and a Gemini Supplier Identity Judge proposes matches for the ambiguous remainder." },
+      { src: "/projects/ops-command-hub/receivables-dunning.webp", label: "Receivables & Dunning", desc: "Open receivables with a staged dunning ladder, automatic reminders and generated formal-notice PDFs for overdue client invoices." },
+      { src: "/projects/ops-command-hub/contracts-pipeline.webp", label: "E-Signature Pipeline", desc: "In-house contract pipeline replacing DocuSign: OTP-verified signers, SHA-256 document hashing and a hash-chained audit log for every signing event." },
+      { src: "/projects/ops-command-hub/recruitment-pipeline.webp", label: "Recruitment & Onboarding", desc: "ATS pipeline that, on hire, auto-provisions the panel account, WMS login and HR file so new warehouse staff start with everything ready." },
+      { src: "/projects/ops-command-hub/sorter-monitor.webp", label: "Live Sorter Monitor", desc: "Real-time view of the parcel sorter fed by a Node ingest service handling batches of up to 500 scans, with a five-second exception feed and O(periods) database writes." },
+      { src: "/projects/ops-command-hub/pack-mistakes.webp", label: "Pack-Mistake Analytics", desc: "Manual logging of packing errors with sequential IDs, per-person mistake analytics and CMR PDF generation to drive warehouse quality coaching." },
+      { src: "/projects/ops-command-hub/analytics-dashboard.webp", label: "Analytics Dashboard", desc: "Cross-department KPIs covering support response times, resolution rates, finance health and team throughput, all computed from the shared Firestore data layer." },
+    ],
+    colSpan: "md:col-span-2 lg:col-span-2",
+    rowSpan: "md:row-span-2 lg:row-span-2",
+  },
+  {
+    id: "workforce-planner",
+    title: "Workforce Planner & Employee PWA",
+    short: "Deterministic Dutch labor-law roster optimizer with explainable rejection codes and a bilingual installable employee PWA",
+    description:
+      "A two-app workforce scheduling platform backed by a dedicated EU Firestore database with strict per-employee data projections and atomic draft → approve → publish transactions. A pure TypeScript constraint solver (250+ automated tests, zero black-box ML) enforces Dutch labor law — 9h shift cap, 11h cross-week rest, automatic bell-snapped breaks — and returns explainable codes for every skipped candidate. Paired with an installable NL/EN employee PWA featuring next-shift briefings, break timelines, an iCal feed, 14-day availability patterns, shift swaps, same-day cover, worked-hour verification, VAPID Web Push and KPI PDF reports.",
+    tags: ["Next.js", "TypeScript", "Firestore", "PWA", "Web Push", "PDF Export", "Tailwind CSS"],
+    stats: [{ label: "Solver Tests", value: "250+" }, { label: "Languages", value: "NL/EN" }, { label: "Rest Rule", value: "11h" }],
+    category: "Scheduling & PWA",
+    year: "2026",
+    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
+    github: "#",
+    gradient: "from-white/[0.06] via-white/[0.03] to-white/[0.01]",
+    accentColor: "rgba(255,255,255,0.06)",
+    images: [
+      { src: "/projects/workforce-planner/admin-roster-shifts.webp", label: "Weekly Roster", desc: "The weekly roster grid produced by the solver, showing assigned shifts per employee with compliance warnings surfaced inline before anything is published." },
+      { src: "/projects/workforce-planner/admin-staffing-targets.webp", label: "Staffing Targets", desc: "Per-hour staffing targets the optimizer plans against, so coverage matches forecast warehouse demand across departments." },
+      { src: "/projects/workforce-planner/admin-overview.webp", label: "Planner Overview", desc: "Admin landing view summarising open leave requests, shift exchanges, sick reports and the current planning period status." },
+      { src: "/projects/workforce-planner/admin-kpis-report.webp", label: "Period KPI Report", desc: "Period-level KPIs covering hours worked, coverage against target and attendance, exportable as a PDF report." },
+      { src: "/projects/workforce-planner/employee-home.webp", label: "Employee Home", desc: "Mobile PWA home screen with the next-shift briefing, break timeline and quick access to requests and schedule." },
+      { src: "/projects/workforce-planner/employee-schedule.webp", label: "My Schedule", desc: "Employees see their published roster with an iCal feed for their personal calendar and per-shift detail." },
+      { src: "/projects/workforce-planner/employee-availability.webp", label: "Availability Patterns", desc: "A locked 14-day availability pattern editor that feeds directly into the solver's hard constraints." },
+      { src: "/projects/workforce-planner/employee-shift-exchange.webp", label: "Shift Exchange", desc: "Peer-to-peer shift swaps and same-day cover requests, validated against the same labor-law rules before approval." },
+    ],
+    colSpan: "md:col-span-1 lg:col-span-1",
+    rowSpan: "md:row-span-1 lg:row-span-1",
+  },
+  {
+    id: "ai-returns-kiosks",
+    title: "AI Returns Terminal & QR Kiosks",
+    short: "Glove-friendly Gemini Vision returns station with 0 DB reads per scan, plus iPad QR attendance, break and scanner-custody kiosks",
+    description:
+      "Two bilingual (NL/EN) warehouse edge PWAs built for gloved touchscreens and USB/Bluetooth barcode guns. The AI Returns Terminal (21 API routes, 400+ tests) runs hedged Vertex Gemini Vision OCR with 12-hour HMAC scan tokens and gzipped 14,000-SKU Cloud Storage snapshots for zero database reads per scan, multi-strategy order/EAN matching, live seller QC alerts, hedged WMS booking with per-order locks and a swipe-to-resolve Exceptions Shelf. The QR Kiosk Suite powers iPad clock-in/out with sick-return detection, colour-coded break kiosks and two-scan handheld scanner custody tracking.",
+    tags: ["Next.js", "TypeScript", "Vertex AI", "Cloud Storage", "Firestore", "PWA", "QR / Barcode"],
+    stats: [{ label: "DB Reads / Scan", value: "0" }, { label: "Cached SKUs", value: "14k" }, { label: "Auto Tests", value: "400+" }],
+    category: "Edge Vision & Hardware",
+    year: "2026",
+    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
+    github: "#",
+    gradient: "from-white/[0.06] via-white/[0.03] to-white/[0.01]",
+    accentColor: "rgba(255,255,255,0.06)",
+    images: [
+      { src: "/projects/ai-returns-kiosks/returns-terminal-ready.webp", label: "Returns Terminal", desc: "The ready state of the returns station: one big scan target, bilingual UI and large touch zones designed for gloved warehouse use." },
+      { src: "/projects/ai-returns-kiosks/returns-parcel-review.webp", label: "AI Parcel Review", desc: "Gemini Vision reads the shipping label and parcel contents, repairs OCR errors and matches the return to the right order, showing seller QC and SOP alerts live." },
+      { src: "/projects/ai-returns-kiosks/returns-parcel-counts.webp", label: "Item Counts", desc: "Per-item quantity confirmation against the expected order lines, before the return is booked into the WMS with read-back verification." },
+      { src: "/projects/ai-returns-kiosks/returns-exceptions-shelf.webp", label: "Exceptions Shelf", desc: "Unmatched or ambiguous parcels land on a swipe-to-resolve shelf so operators can clear exceptions without leaving the station." },
+      { src: "/projects/ai-returns-kiosks/kiosk-clock-ready.webp", label: "Clock-In Kiosk", desc: "iPad kiosk where staff scan a signed QR badge to clock in or out, with device-bound authentication and sick-return detection." },
+      { src: "/projects/ai-returns-kiosks/kiosk-break-ready.webp", label: "Break Kiosk", desc: "A colour-coded break kiosk that records break start and end against the planned break windows." },
+      { src: "/projects/ai-returns-kiosks/kiosk-scanner-custody.webp", label: "Scanner Custody", desc: "Two-scan check-out and check-in flow that tracks which employee holds which handheld scanner at any time." },
+    ],
+    colSpan: "md:col-span-1 lg:col-span-1",
+    rowSpan: "md:row-span-1 lg:row-span-1",
+  },
+  {
+    id: "b2b-seller-portal",
+    title: "Self-Service B2B Seller Portal",
+    short: "Multi-tenant portal for ~350 e-commerce brands with live WMS orders, credit-note Kanban and zero-sync support",
+    description:
+      "A multi-tenant Next.js 16 portal (30 API routes) serving ~350 e-commerce brands with strict server-enforced tenant isolation, passwordless magic-link login, corporate-domain auto-join and audited single-use-nonce staff impersonation. Brands get a live WMS order explorer across Shopify, Bol.com and WooCommerce, one-click carrier investigations with proof-gated damage/missing claims, a Credit-Note settlement Kanban, self-service team access controls, and support threads that share the exact same Firestore document as the internal Admin Hub (internal agent notes are stripped server-side).",
+    tags: ["Next.js", "TypeScript", "Firestore", "ChannelDock WMS", "Firebase", "Tailwind CSS"],
+    stats: [{ label: "Active Brands", value: "350+" }, { label: "API Routes", value: "30" }, { label: "Support Sync", value: "Zero-Sync" }],
+    category: "Multi-Tenant B2B",
+    year: "2026",
+    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
+    github: "#",
+    gradient: "from-white/[0.05] via-white/[0.02] to-white/[0.01]",
+    accentColor: "rgba(255,255,255,0.05)",
+    images: [
+      { src: "/projects/b2b-seller-portal/orders-list.webp", label: "Live Orders", desc: "Multi-channel order explorer pulling live from the WMS, searchable by SKU, EAN, tracking number or customer across all connected sales channels." },
+      { src: "/projects/b2b-seller-portal/order-details.webp", label: "Order Details", desc: "Order detail modal with line items, shipment tracking and a one-click path to raise an investigation for that exact order." },
+      { src: "/projects/b2b-seller-portal/queries-investigations.webp", label: "Investigations", desc: "Brands file and track carrier damage or missing-parcel claims, with proof upload required before a claim can be submitted." },
+      { src: "/projects/b2b-seller-portal/credits-kanban.webp", label: "Credit-Note Kanban", desc: "Credit settlement board moving cases from Credit Open through to Credit Put on Invoice, giving brands full visibility of what they are owed." },
+      { src: "/projects/b2b-seller-portal/support-inbox.webp", label: "Support Inbox", desc: "Threaded support conversations that are the same Firestore documents the support team sees, so replies appear instantly with no sync layer." },
+      { src: "/projects/b2b-seller-portal/team-access.webp", label: "Team Access", desc: "Self-service team management where brand admins invite colleagues and control their permissions without contacting the 3PL." },
+    ],
+    colSpan: "md:col-span-1 lg:col-span-1",
+    rowSpan: "md:row-span-1 lg:row-span-1",
+  },
+  {
+    id: "warehouse-shift-board",
+    title: "Real-Time Shift Board & ML Forecast",
+    short: "Live warehouse SLA cockpit, Google TimesFM forecasting via BigQuery ML, gamified wall TVs and picker batch tablets",
+    description:
+      "A real-time warehouse operations cockpit and floor-display suite (Next.js 16, 48 API routes, 16 screens, 4 cron services, 931 automated tests) with ~1s loads and ≤90s data freshness thanks to gzipped payloads and a shared WMS rate-budget brake. It tracks live DPD/FedEx, DHL and PostNL/GLS carrier cut-offs against a 99.8% SLA target, runs hybrid statistical + Google TimesFM forecasting through BigQuery ML AI.FORECAST (300 forecasts in 37s at 0 bytes billed), groups identical orders for bulk batch picking, drives a gamified 16:9 Wall TV Scoreboard and Picker Batch Tablet Wall, imports schedules via Gemini Vision, and computes payroll-ready hours with evening/weekend surcharges.",
+    tags: ["Next.js", "TypeScript", "BigQuery ML", "Vertex AI", "Firestore", "Recharts", "Framer Motion", "Railway"],
+    stats: [{ label: "SLA Target", value: "99.8%" }, { label: "Forecast Cost", value: "$0" }, { label: "Auto Tests", value: "931" }],
+    category: "Logistics & ML",
+    year: "2026",
+    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
+    github: "#",
+    gradient: "from-white/[0.07] via-white/[0.03] to-white/[0.01]",
+    accentColor: "rgba(255,255,255,0.07)",
+    images: [
+      { src: "/projects/warehouse-shift-board/live-cockpit.webp", label: "Live Cockpit", desc: "The shift-lead view: orders shipped versus plan, carrier cut-off countdowns and SLA status, refreshed continuously from the WMS." },
+      { src: "/projects/warehouse-shift-board/ml-forecast.webp", label: "ML Forecast", desc: "Order-volume forecasts blending a statistical baseline with Google TimesFM via BigQuery ML, used to plan staffing before the day begins." },
+      { src: "/projects/warehouse-shift-board/tv-scoreboard.webp", label: "Wall TV Scoreboard", desc: "A 16:9 gamified scoreboard for the warehouse floor with hourly crowns, personal records and live team progress." },
+      { src: "/projects/warehouse-shift-board/picker-tablet-wall.webp", label: "Picker Tablet Wall", desc: "Batch-picking tablet display that groups identical orders into bulk batches, showing pickers exactly what to pull next." },
+      { src: "/projects/warehouse-shift-board/flow-backlog.webp", label: "Flow & Backlog", desc: "Order flow and backlog by carrier and department, highlighting bottlenecks before cut-offs are at risk." },
+      { src: "/projects/warehouse-shift-board/order-patterns.webp", label: "Order Patterns", desc: "Historical order-pattern analytics by hour and weekday that feed both the forecast model and the planning team." },
+      { src: "/projects/warehouse-shift-board/floor-activity.webp", label: "Floor Activity", desc: "Per-person mutation analytics showing pick lines and orders per hour against the 75 lines/h and 60 orders/h targets." },
+      { src: "/projects/warehouse-shift-board/day-summary.webp", label: "Day Summary", desc: "End-of-day summary covering throughput, SLA performance and records set, ready for management review." },
+      { src: "/projects/warehouse-shift-board/schedule-hours.webp", label: "Schedule & Hours", desc: "Gemini Vision schedule-screenshot import and payroll-ready hours with 15-minute rounding and evening/weekend surcharges." },
+    ],
+    colSpan: "md:col-span-2 lg:col-span-2",
+    rowSpan: "md:row-span-2 lg:row-span-2",
+  },
+  {
+    id: "autogenix",
+    title: "AutoGenix Website AI",
+    short: "Agentic AI Website Generator",
+    description:
+      "A fully agentic AI system that generates production-ready websites from natural language configs. Features multi-agent architecture to plan UI, write code, self-correct, and deploy live sites autonomously.",
+    tags: ["Python", "Next.js", "React", "Tailwind CSS", "Multi-Agent", "Vercel", "GitHub API"],
+    stats: [{ label: "Code Accuracy", value: "92%" }, { label: "Deploy Time", value: "<2min" }, { label: "Zero Manual", value: "100%" }],
+    category: "Full Stack AI",
+    year: "2026",
+    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2022718952231931904",
+    github: "#",
+    gradient: "from-white/[0.06] via-white/[0.03] to-white/[0.01]",
+    accentColor: "rgba(255,255,255,0.06)",
+    images: [
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799095/portfolio/ndn6dom5ycayxrjolcd3.webp", label: "Site Generator", desc: "The agentic generation engine processes user requests to build highly specific websites, ensuring the user retains absolute control over text copy, functional sections, and overall narrative structure." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799099/portfolio/eaqvlngmjerpwfigkz5s.webp", label: "Unique Designs", desc: "Powered by a dynamic UI planning module, the system creates unique, original theme-matched color palettes, typography systems, and layout combinations for every single website generation request." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799101/portfolio/qumhr99rowhjifrkdbqt.webp", label: "Deployed Example", desc: "A live demonstration of the system's output: a fully functional, aesthetic website deployed instantly to production using seamless automated Vercel integrations and GitHub repository management." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799103/portfolio/aocomnke0rskqie1menx.webp", label: "Code Automation", desc: "The core coding agents at work—scaffolding the Next.js frontend, writing strict React functional components, resolving Tailwind CSS dependencies, and executing sequential implementation phases without human intervention." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799107/portfolio/wawxho2tjpqfnh1j3rvp.webp", label: "Multi-Agent System", desc: "A transparent agent orchestration dashboard that tracks the entire software development lifecycle in real-time—from initial requirements planning and UI design to code generation and automated quality review." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799109/portfolio/hqi7goagdogkhxuqjnhi.webp", label: "Production Export", desc: "The final pipeline stage: the platform packages the verified Next.js/React codebase into a clean, structured repository, ensuring the generated assets are instantly ready for production environments." },
+    ],
+    colSpan: "md:col-span-1 lg:col-span-1",
+    rowSpan: "md:row-span-1 lg:row-span-1",
+  },
   {
     id: "media-platform",
     title: "AI Media Platform",
@@ -42,31 +228,6 @@ const PROJECTS = [
     ],
     colSpan: "md:col-span-2 lg:col-span-2",
     rowSpan: "md:row-span-2 lg:row-span-2",
-  },
-  {
-    id: "autogenix",
-    title: "AutoGenix Website AI",
-    short: "Agentic AI Website Generator",
-    description:
-      "A fully agentic AI system that generates production-ready websites from natural language configs. Features multi-agent architecture to plan UI, write code, self-correct, and deploy live sites autonomously.",
-    tags: ["Python", "Next.js", "React", "Tailwind CSS", "Multi-Agent", "Vercel", "GitHub API"],
-    stats: [{ label: "Code Accuracy", value: "92%" }, { label: "Deploy Time", value: "<2min" }, { label: "Zero Manual", value: "100%" }],
-    category: "Full Stack AI",
-    year: "2026",
-    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2022718952231931904",
-    github: "#",
-    gradient: "from-white/[0.06] via-white/[0.03] to-white/[0.01]",
-    accentColor: "rgba(255,255,255,0.06)",
-    images: [
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799095/portfolio/ndn6dom5ycayxrjolcd3.webp", label: "Site Generator", desc: "The agentic generation engine processes user requests to build highly specific websites, ensuring the user retains absolute control over text copy, functional sections, and overall narrative structure." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799099/portfolio/eaqvlngmjerpwfigkz5s.webp", label: "Unique Designs", desc: "Powered by a dynamic UI planning module, the system creates unique, original theme-matched color palettes, typography systems, and layout combinations for every single website generation request." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799101/portfolio/qumhr99rowhjifrkdbqt.webp", label: "Deployed Example", desc: "A live demonstration of the system's output: a fully functional, aesthetic website deployed instantly to production using seamless automated Vercel integrations and GitHub repository management." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799103/portfolio/aocomnke0rskqie1menx.webp", label: "Code Automation", desc: "The core coding agents at work—scaffolding the Next.js frontend, writing strict React functional components, resolving Tailwind CSS dependencies, and executing sequential implementation phases without human intervention." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799107/portfolio/wawxho2tjpqfnh1j3rvp.webp", label: "Multi-Agent System", desc: "A transparent agent orchestration dashboard that tracks the entire software development lifecycle in real-time—from initial requirements planning and UI design to code generation and automated quality review." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799109/portfolio/hqi7goagdogkhxuqjnhi.webp", label: "Production Export", desc: "The final pipeline stage: the platform packages the verified Next.js/React codebase into a clean, structured repository, ensuring the generated assets are instantly ready for production environments." },
-    ],
-    colSpan: "md:col-span-1 lg:col-span-1",
-    rowSpan: "md:row-span-1 lg:row-span-1",
   },
   {
     id: "video-cloning",
@@ -136,52 +297,6 @@ const PROJECTS = [
     rowSpan: "md:row-span-1 lg:row-span-1",
   },
   {
-    id: "comic-book",
-    title: "Comic Book Generator",
-    short: "Personalized Story Flipbook",
-    description:
-      "An AI-powered application transforming real photos into personalized children’s storybooks. Preserves facial features and art style across a 10-part story, delivering via an interactive flipbook UI.",
-    tags: ["Python", "Multimodal AI", "HTML5 Canvas", "CSS Animations", "JSON", "PDF Export"],
-    stats: [{ label: "Face Consistency", value: "96%" }, { label: "Story Coherence", value: "98%" }],
-    category: "AI Application",
-    year: "2026",
-    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2016219241819762688",
-    github: "#",
-    gradient: "from-white/[0.05] via-white/[0.02] to-white/[0.01]",
-    accentColor: "rgba(255,255,255,0.05)",
-    images: [
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799132/portfolio/qjqtpuwzsiqa8mbbeit2.webp", label: "Flipbook Viewer", desc: "An engaging, interactive HTML-based story viewer complete with smooth page-flip animations, offering a realistic digital book experience with dynamic day and night reading themes." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799136/portfolio/wlsyykrklwj5rdfqfv1r.webp", label: "Character Consistency", desc: "Demonstration of the system's advanced multimodal character consistency, successfully preserving the identity, facial features, and chosen art style of the parents and child across every page." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799138/portfolio/ylj61bzzdtyzm3uunyoz.webp", label: "Narrative Engine", desc: "The output of the AI narrative engine, which crafts wholesome, sequential, and age-appropriate 10-part children’s stories precisely matched to user-defined themes and character references." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799142/portfolio/d1c9a3kr0soxk4zpmq6t.webp", label: "JSON Output", desc: "The structured backend delivery format incorporating the full narrative text and base64-encoded chapter illustrations within a single, cohesive JSON payload, ensuring effortless frontend viewer integration." },
-    ],
-    colSpan: "md:col-span-1 lg:col-span-1",
-    rowSpan: "md:row-span-1 lg:row-span-1",
-  },
-  {
-    id: "linktrap",
-    title: "LinkTrap Traffic Analytics",
-    short: "Social Media Traffic Tracker & Link Generator",
-    description:
-      "A specialized traffic tracking application that monitors user activity originating from social media posts. It generates custom tracking links and leverages Google BigQuery for comprehensive data analytics and overall user journey tracking.",
-    tags: ["React", "Analytics", "Google BigQuery", "REST API", "Database", "Dashboard"],
-    stats: [{ label: "Data Pipeline", value: "Real-time" }, { label: "Tracking Detail", value: "High" }],
-    category: "Data Analytics",
-    year: "2026",
-    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
-    github: "#",
-    gradient: "from-white/[0.05] via-white/[0.02] to-white/[0.01]",
-    accentColor: "rgba(255,255,255,0.05)",
-    images: [
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799144/portfolio/gm62jz9koinfkvhz1dab.webp", label: "Dashboard", desc: "Main analytics dashboard providing high-level overviews of social traffic." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799146/portfolio/hkmbs8mkyd75ikobf87l.webp", label: "Link Generation", desc: "Interface for creating specialized tracking links for social campaigns." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799149/portfolio/suv0cbnsukeqgo4mlmze.webp", label: "Data Visualization", desc: "Detailed breakdown of traffic sources and user engagement metrics." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799152/portfolio/tq7xvksi2zfz98nyg2dz.webp", label: "BigQuery Integration", desc: "Underlying data structure synced with Google BigQuery for scalable analysis." },
-    ],
-    colSpan: "md:col-span-1 lg:col-span-1",
-    rowSpan: "md:row-span-1 lg:row-span-1",
-  },
-  {
     id: "seo-automation",
     title: "SEO Automation Platform",
     short: "Full-Stack App Automating SEO Content Creation",
@@ -206,24 +321,24 @@ const PROJECTS = [
     rowSpan: "md:row-span-2 lg:row-span-2",
   },
   {
-    id: "resume-dashboard",
-    title: "Agency Resume Dashboard",
-    short: "Automated Notion Resume Sync & Deduplication",
+    id: "comic-book",
+    title: "Comic Book Generator",
+    short: "Personalized Story Flipbook",
     description:
-      "A centralized dashboard platform allowing multiple recruitment agencies to upload candidate resumes. It automatically syncs documents to a master Notion database and utilizes AI to detect and reject duplicate submissions, saving costs and maintaining a clean, single-source-of-truth database.",
-    tags: ["Next.js", "TypeScript", "Node.js", "OpenAI API", "Notion API"],
-    stats: [{ label: "Duplicate Rejection", value: "100%" }, { label: "Data Sync", value: "Real-time" }],
-    category: "SaaS Automation",
+      "An AI-powered application transforming real photos into personalized children’s storybooks. Preserves facial features and art style across a 10-part story, delivering via an interactive flipbook UI.",
+    tags: ["Python", "Multimodal AI", "HTML5 Canvas", "CSS Animations", "JSON", "PDF Export"],
+    stats: [{ label: "Face Consistency", value: "96%" }, { label: "Story Coherence", value: "98%" }],
+    category: "AI Application",
     year: "2026",
-    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
+    link: "https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2016219241819762688",
     github: "#",
-    gradient: "from-white/[0.04] via-white/[0.02] to-white/[0.01]",
-    accentColor: "rgba(255,255,255,0.04)",
+    gradient: "from-white/[0.05] via-white/[0.02] to-white/[0.01]",
+    accentColor: "rgba(255,255,255,0.05)",
     images: [
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799166/portfolio/jbsgwv1j1agczry5yiba.webp", label: "Agency Dashboard", desc: "Main management interface for agencies to upload and track candidate resumes." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799168/portfolio/tbf1eh6chb4scecwbcle.webp", label: "Upload Portal", desc: "Drag-and-drop resume upload portal connected to backend parsing pipelines." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799171/portfolio/pmnhghzw8w1dkuyok17g.webp", label: "Duplicate Detection", desc: "Automated alert system notifying agencies when a candidate is already in the database." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799173/portfolio/sqbagau88gsqum7xsmyy.webp", label: "Notion Database", desc: "The centralized master database in Notion, synced in real-time with the web platform." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799132/portfolio/qjqtpuwzsiqa8mbbeit2.webp", label: "Flipbook Viewer", desc: "An engaging, interactive HTML-based story viewer complete with smooth page-flip animations, offering a realistic digital book experience with dynamic day and night reading themes." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799136/portfolio/wlsyykrklwj5rdfqfv1r.webp", label: "Character Consistency", desc: "Demonstration of the system's advanced multimodal character consistency, successfully preserving the identity, facial features, and chosen art style of the parents and child across every page." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799138/portfolio/ylj61bzzdtyzm3uunyoz.webp", label: "Narrative Engine", desc: "The output of the AI narrative engine, which crafts wholesome, sequential, and age-appropriate 10-part children’s stories precisely matched to user-defined themes and character references." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799142/portfolio/d1c9a3kr0soxk4zpmq6t.webp", label: "JSON Output", desc: "The structured backend delivery format incorporating the full narrative text and base64-encoded chapter illustrations within a single, cohesive JSON payload, ensuring effortless frontend viewer integration." },
     ],
     colSpan: "md:col-span-1 lg:col-span-1",
     rowSpan: "md:row-span-1 lg:row-span-1",
@@ -255,63 +370,60 @@ const PROJECTS = [
     rowSpan: "md:row-span-2 lg:row-span-2",
   },
   {
-    id: "future-fulfillment",
-    title: "Future Fulfillment Logistics",
-    short: "Multi-Service Logistics Investigation Platform",
+    id: "linktrap",
+    title: "LinkTrap Traffic Analytics",
+    short: "Social Media Traffic Tracker & Link Generator",
     description:
-      "A complete e-commerce logistics platform letting sellers view ChannelDock orders, raise investigations, and track case progress. Composed of a Next.js portal, a Node.js email automation worker, and a Python/FastAPI headless browser bot for Freshdesk integrations.",
-    tags: ["Next.js", "TypeScript", "Node.js", "Python", "FastAPI", "Firebase", "Firestore", "Playwright"],
-    stats: [{ label: "Automated Routing", value: "100%" }, { label: "Carrier Matching", value: "High" }],
-    category: "Operations Automation",
+      "A specialized traffic tracking application that monitors user activity originating from social media posts. It generates custom tracking links and leverages Google BigQuery for comprehensive data analytics and overall user journey tracking.",
+    tags: ["React", "Analytics", "Google BigQuery", "REST API", "Database", "Dashboard"],
+    stats: [{ label: "Data Pipeline", value: "Real-time" }, { label: "Tracking Detail", value: "High" }],
+    category: "Data Analytics",
     year: "2026",
     link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
     github: "#",
     gradient: "from-white/[0.05] via-white/[0.02] to-white/[0.01]",
     accentColor: "rgba(255,255,255,0.05)",
     images: [
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799184/portfolio/ejgp64aew4hgsq9uhxvi.webp", label: "Seller Dashboard", desc: "Next.js seller-facing portal integrating ChannelDock orders and Firebase Auth, offering streamlined shipment visibility and status filtering." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799185/portfolio/yoe67tcmtldu0nmkcufs.webp", label: "Query Submission", desc: "Structured investigation form allowing sellers to specify issues, upload evidence directly to Google Drive, and instantly log cases into Firestore." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799187/portfolio/wrtukqbtcvwrytdlfepa.webp", label: "Case Tracking", desc: "Live case tracker visualizing the lifecycle of an investigation from submission to carrier review to final resolution, utilizing Firestore for state." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799189/portfolio/yzzs54vrfvgrsegbtti3.webp", label: "Automated Dispatch", desc: "Node.js background worker claiming pending cases transactionally and routing them as direct emails or Freshdesk tickets via a Python browser bot." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799191/portfolio/qxihgln3ks1jwdqmwwlp.webp", label: "Carrier Ingestion", desc: "Inbound Gmail API processor parsing complex carrier auto-replies and forwarding verified case updates directly into the portal conversation thread." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799193/portfolio/uee39rmumuzijbirea1p.webp", label: "Freshdesk Sync", desc: "Python FastAPI service using Camoufox to automate Freshdesk UI operations, creating, updating, and synchronizing ticket closures across systems." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799195/portfolio/i41ois3mxvys5deaaib6.webp", label: "Message History", desc: "Full audit trail conversation view persisting all seller, carrier, and system messages independently of the high-level investigation status." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799197/portfolio/gb9miud3p8l93tj5pkko.webp", label: "Admin Reporting", desc: "Data insights mapping carrier responses and ticket closures to individual seller accounts for streamlined internal operations review." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799144/portfolio/gm62jz9koinfkvhz1dab.webp", label: "Dashboard", desc: "Main analytics dashboard providing high-level overviews of social traffic." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799146/portfolio/hkmbs8mkyd75ikobf87l.webp", label: "Link Generation", desc: "Interface for creating specialized tracking links for social campaigns." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799149/portfolio/suv0cbnsukeqgo4mlmze.webp", label: "Data Visualization", desc: "Detailed breakdown of traffic sources and user engagement metrics." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799152/portfolio/tq7xvksi2zfz98nyg2dz.webp", label: "BigQuery Integration", desc: "Underlying data structure synced with Google BigQuery for scalable analysis." },
     ],
     colSpan: "md:col-span-1 lg:col-span-1",
     rowSpan: "md:row-span-1 lg:row-span-1",
   },
   {
-    id: "floris-tv",
-    title: "Floris TV Live Updates",
-    short: "Real-Time Warehouse Operations Dashboard",
+    id: "resume-dashboard",
+    title: "Agency Resume Dashboard",
+    short: "Automated Notion Resume Sync & Deduplication",
     description:
-      "A real-time logistics and warehouse coordination dashboard with an admin back office. Features department-based active worker tracking, subtask assignment, business-hour timers, and complex Excel/CSV operations reporting synchronized via Firestore.",
-    tags: ["Next.js", "React", "Firebase", "Firestore"],
-    stats: [{ label: "Sync Speed", value: "Real-time" }, { label: "Data Tracking", value: "100%" }],
-    category: "Dashboard UI",
+      "A centralized dashboard platform allowing multiple recruitment agencies to upload candidate resumes. It automatically syncs documents to a master Notion database and utilizes AI to detect and reject duplicate submissions, saving costs and maintaining a clean, single-source-of-truth database.",
+    tags: ["Next.js", "TypeScript", "Node.js", "OpenAI API", "Notion API"],
+    stats: [{ label: "Duplicate Rejection", value: "100%" }, { label: "Data Sync", value: "Real-time" }],
+    category: "SaaS Automation",
     year: "2026",
     link: "https://www.upwork.com/freelancers/~01c62dbeb138533025",
     github: "#",
     gradient: "from-white/[0.04] via-white/[0.02] to-white/[0.01]",
     accentColor: "rgba(255,255,255,0.04)",
     images: [
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799198/portfolio/eep3bwd9vc0vmjohggbs.webp", label: "TV Operations View", desc: "Public live dashboard optimized for warehouse TV display, showing department columns, active employees, subtasks, and real-time timers." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799201/portfolio/vljqea1voprmayyaxdpo.webp", label: "Drag-and-Drop Mgmt", desc: "Interactive workforce assignment allowing managers to drag employees between departments or directly onto subtasks to update live rosters instantly." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799204/portfolio/vqt9i4dlsfpafe0yhcvl.webp", label: "Task Modals", desc: "Detailed task creation and management modal supporting descriptions, employee assignment, attachment uploads via Firebase Storage, and custom timer overrides." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799207/portfolio/sfq7qnharooaskncurv8.webp", label: "Activity Logs", desc: "Employee-level detail view showcasing current assignments, active subtasks, historical assignment transitions, and logged time analytics." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799210/portfolio/kmozvrilqqiz3hjz03ig.webp", label: "Admin Workspace", desc: "Password-protected administrative control panel enabling detailed task creation, permanent deletion capabilities, and workforce configuration." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799211/portfolio/vvccwbxi8ily1bfhxjss.webp", label: "Time Tracking Engine", desc: "Business-logic driven time tracker enforcing Netherlands local time (Europe/Amsterdam), automatically pausing between midnight and 9:00 AM." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799213/portfolio/mflqboxa7i7hvnigubkg.webp", label: "Data Export Pipeline", desc: "Advanced reporting tools generating highly structured Excel workbooks featuring daily KPI summaries, department performance, and task logs." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799214/portfolio/lpdbv1re0rrdzx2hlpjt.webp", label: "Completed Archives", desc: "Dedicated history view separating completed operations from active workflow, allowing admins to reopen or audit finalized warehouse tasks." },
-      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799216/portfolio/u8uncjlszc5ljevrlhlr.webp", label: "Live Sync Engine", desc: "Firestore-backed synchronization keeping dashboard screens, admin panels, and active Modals constantly refreshed without manual browser reloads." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799166/portfolio/jbsgwv1j1agczry5yiba.webp", label: "Agency Dashboard", desc: "Main management interface for agencies to upload and track candidate resumes." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799168/portfolio/tbf1eh6chb4scecwbcle.webp", label: "Upload Portal", desc: "Drag-and-drop resume upload portal connected to backend parsing pipelines." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799171/portfolio/pmnhghzw8w1dkuyok17g.webp", label: "Duplicate Detection", desc: "Automated alert system notifying agencies when a candidate is already in the database." },
+      { src: "https://res.cloudinary.com/deq6qmh8n/image/upload/v1777799173/portfolio/sqbagau88gsqum7xsmyy.webp", label: "Notion Database", desc: "The centralized master database in Notion, synced in real-time with the web platform." },
     ],
     colSpan: "md:col-span-1 lg:col-span-1",
     rowSpan: "md:row-span-1 lg:row-span-1",
-  }
+  },
 ];
 
 const ease = [0.16, 1, 0.3, 1] as const;
+
+/* Old project IDs still used by cached chatbot links */
+const LEGACY_PROJECT_IDS: Record<string, string> = {
+  "future-fulfillment": "b2b-seller-portal",
+  "floris-tv": "warehouse-shift-board",
+};
 
 /* Tool icon SVGs — keyed by tag name */
 const TOOL_ICONS: Record<string, string> = {
@@ -357,6 +469,24 @@ const TOOL_ICONS: Record<string, string> = {
   "Web Scraping": "M15 3h6v6h-2V6.41l-4.29 4.3-2.83-2.83L15 3zm2.5 14H6V8h6V6H4v14h14v-7h-2v5z",
   "Node.js": "M12 22.21l-9.67-5.54V5.54L12 0l9.67 5.54v11.13L12 22.21zm-7.67-6.7l7.67 4.4 7.67-4.4V6.7l-7.67-4.4-7.67 4.4v8.81z",
   "Notion API": "M4 4h16v16H4V4zm4 4v8h2V9l4 4v-4h-2v3l-4-4H8z",
+  "Socket.IO": "M13 2L4 14h7l-1 8 9-12h-7l1-8z",
+  "SQLite": "M4 5c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2zm0 0v14c0 1.1 3.6 2 8 2s8-.9 8-2V5M4 12c0 1.1 3.6 2 8 2s8-.9 8-2",
+  "Firestore": "M3 17l3-14 3.5 6L12 4l2.5 5.5L18 3l3 14-9 5-9-5z",
+  "Playwright": "M8 3l-5 9 5 9M16 3l5 9-5 9M13 7l-2 10",
+  "Vertex AI": "M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2zM19 3v4M17 5h4",
+  "BigQuery ML": "M3 20V10m6 10V4m6 16v-8m6 8V7M3 20h18",
+  "Cloud Storage": "M7 18a4 4 0 01-.5-7.97A6 6 0 0118 9a4.5 4.5 0 01-.5 9H7zM9 14h6",
+  "Cloud Tasks": "M7 18a4 4 0 01-.5-7.97A6 6 0 0118 9a4.5 4.5 0 01-.5 9H7zM9.5 13.5l1.8 1.8 3.2-3.6",
+  "Twilio": "M12 2a10 10 0 100 20 10 10 0 000-20zm-3 6.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm-6 4a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3z",
+  "Moneybird": "M12 2a10 10 0 100 20 10 10 0 000-20zm0 4v12m3-9.5c0-1-1.3-1.5-3-1.5s-3 .7-3 2 1.3 1.7 3 2 3 .7 3 2-1.3 2-3 2-3-.5-3-1.5",
+  "Gmail API": "M3 6h18v12H3V6zm0 0l9 7 9-7",
+  "Recharts": "M4 20V9m5 11V4m5 16v-7m5 7V11",
+  "Framer Motion": "M5 3h14v6h-7l7 6h-7v6l-7-6V9h7L5 3z",
+  "Railway": "M3 8h18M3 16h18M7 5v14M17 5v14M12 5v14",
+  "PWA": "M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 16.5h.01M9 5h6",
+  "Web Push": "M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9zM10.3 21a1.94 1.94 0 003.4 0",
+  "QR / Barcode": "M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h3v3h-3v-3zm4 4h3v3h-3v-3zm-4 3h.01M18 14h3",
+  "ChannelDock WMS": "M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5m0 0l9-5m-9 5v8",
   "OpenAI API": "M22.28 14.37a5.86 5.86 0 00-.5-4.86 5.92 5.92 0 00-6.38-2.83 5.86 5.86 0 00-4.4-1.96 5.92 5.92 0 00-5.66 4.13A5.86 5.86 0 001.7 12.7a5.92 5.92 0 00.73 6.96 5.86 5.86 0 00.5 4.86 5.92 5.92 0 006.38 2.83 5.86 5.86 0 004.4 1.96 5.92 5.92 0 005.66-4.13 5.86 5.86 0 003.64-3.81 5.92 5.92 0 00-.73-6.96",
 };
 
@@ -369,39 +499,67 @@ function WheelCarousel({
   onSelect,
   onImageClick,
 }: {
-  images: { src?: string; bg?: string; label: string; desc: string }[];
+  images: ProjectImage[];
   activeIndex: number;
   onSelect: (i: number) => void;
   onImageClick?: () => void;
 }) {
-  const IMG_W = 500;
-  const IMG_H = 310;
-  const RADIUS = 560;
   const ANGLE_STEP = 0.65;        // ~37° between images — spacious gap
   const total = images.length;
   const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(480);
 
-  /* Scroll to navigate */
+  /* Responsive card sizing so the arc never clips or overlaps the left panel */
+  const IMG_W = Math.min(500, Math.max(280, Math.round(containerWidth * 0.84)));
+  const IMG_H = Math.round(IMG_W * 0.62);
+  const RADIUS = Math.max(420, Math.round(IMG_W * 1.12));
+  const RIGHT_MARGIN = Math.max(24, Math.round((containerWidth - IMG_W) / 2));
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    let locked = false;
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width;
+      if (w) setContainerWidth(w);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /* Scroll to navigate — refs keep the throttle lock alive across slide changes */
+  const lockedRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeIndexRef = useRef(activeIndex);
+  const onSelectRef = useRef(onSelect);
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+    onSelectRef.current = onSelect;
+  }, [activeIndex, onSelect]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      if (locked) return;
-      
+      if (lockedRef.current) return;
+
       // Ignore tiny trackpad jitters
       if (Math.abs(e.deltaY) < 25) return;
 
-      locked = true;
-      setTimeout(() => { locked = false; }, 600);
-      
-      if (e.deltaY > 0) onSelect(Math.max(0, activeIndex - 1));
-      else onSelect(Math.min(total - 1, activeIndex + 1));
+      lockedRef.current = true;
+      timerRef.current = setTimeout(() => { lockedRef.current = false; }, 450);
+
+      if (e.deltaY > 0) onSelectRef.current(Math.min(total - 1, activeIndexRef.current + 1));
+      else onSelectRef.current(Math.max(0, activeIndexRef.current - 1));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [activeIndex, onSelect, total]);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      lockedRef.current = false;
+    };
+  }, [total]);
 
   /*
    * Wheel center is placed to the RIGHT of the container.
@@ -454,7 +612,7 @@ function WheelCarousel({
               pointerEvents,
             }}
             animate={{
-              x: cx + RADIUS - 70,   // active image fully visible with 70px right margin
+              x: cx + RADIUS - RIGHT_MARGIN,   // active image centred inside the right panel
               y: cy,
               scale,
               opacity,
@@ -475,6 +633,8 @@ function WheelCarousel({
                 <img
                   src={img.src}
                   alt={img.label}
+                  loading={Math.abs(i - activeIndex) <= 2 ? "eager" : "lazy"}
+                  decoding="async"
                   className={`max-w-full max-h-full object-contain rounded-xl transition-all duration-700 ${
                     i === activeIndex 
                       ? "opacity-100 scale-[1.05]" 
@@ -509,31 +669,36 @@ function ProjectFullView({
   project,
   onClose,
 }: {
-  project: (typeof PROJECTS)[number];
+  project: Project;
   onClose: () => void;
 }) {
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lenis = useLenis();
+  const lastIndex = project.images.length - 1;
 
-  /* lock body scroll */
+  /* lock body scroll + pause Lenis smooth scroll while the modal is open */
   useEffect(() => {
+    lenis?.stop();
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
+    return () => {
+      document.body.style.overflow = "";
+      lenis?.start();
+    };
+  }, [lenis]);
 
-  /* keyboard navigation */
+  const goPrev = useCallback(() => setActiveImage((p) => Math.max(0, p - 1)), []);
+  const goNext = useCallback(() => setActiveImage((p) => Math.min(lastIndex, p + 1)), [lastIndex]);
+
+  /* keyboard navigation (also works inside the lightbox) */
   const handleKey = useCallback((e: KeyboardEvent) => {
     if (e.key === "Escape") {
       if (lightboxOpen) setLightboxOpen(false);
       else onClose();
     }
-    if (!lightboxOpen) {
-      if (e.key === "ArrowUp" || e.key === "ArrowLeft")
-        setActiveImage((p) => Math.max(0, p - 1));
-      if (e.key === "ArrowDown" || e.key === "ArrowRight")
-        setActiveImage((p) => Math.min(project.images.length - 1, p + 1));
-    }
-  }, [onClose, project.images.length, lightboxOpen]);
+    if (e.key === "ArrowUp" || e.key === "ArrowLeft") goPrev();
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") goNext();
+  }, [onClose, lightboxOpen, goPrev, goNext]);
 
   useEffect(() => {
     window.addEventListener("keydown", handleKey);
@@ -542,6 +707,7 @@ function ProjectFullView({
 
   return (
     <motion.div
+      data-lenis-prevent
       className="fixed inset-0 z-[100] bg-black overflow-y-auto lg:overflow-hidden flex flex-col lg:flex-row"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -576,11 +742,13 @@ function ProjectFullView({
                 <img
                   src={img.src}
                   alt={img.label}
+                  loading={i <= 1 ? "eager" : "lazy"}
+                  decoding="async"
                   onClick={() => i === activeImage && setLightboxOpen(true)}
                   className="max-w-full max-h-full object-contain rounded-lg border border-white/[0.05] cursor-pointer"
                 />
               ) : (
-                <div className="w-full h-full max-w-sm rounded-lg flex items-center justify-center border border-white/[0.05]" style={{ background: (img as any).bg || 'rgba(255,255,255,0.02)' }}>
+                <div className="w-full h-full max-w-sm rounded-lg flex items-center justify-center border border-white/[0.05]" style={{ background: img.bg || 'rgba(255,255,255,0.02)' }}>
                   <span className="text-xs font-mono uppercase tracking-widest text-white/30">{img.label}</span>
                 </div>
               )}
@@ -604,7 +772,8 @@ function ProjectFullView({
         {/* LEFT PANEL — Project details                 */}
         {/* ============================================ */}
         <motion.div
-          className="w-full lg:w-[62%] h-full flex flex-col justify-between pt-10 lg:pt-20 pb-10 px-6 md:px-14 lg:px-16 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden z-10"
+          data-lenis-prevent
+          className="w-full lg:w-[54%] xl:w-[56%] h-full flex flex-col justify-between pt-10 lg:pt-20 pb-10 px-6 md:px-14 lg:px-16 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden z-10"
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.15, duration: 0.6, ease }}
@@ -629,21 +798,44 @@ function ProjectFullView({
               {project.title}
             </motion.h2>
 
-            {/* Skills / Tags */}
+            {/* Metrics + action links */}
             <motion.div
-              className="flex flex-wrap gap-2 mb-6 lg:mb-8"
+              className="flex flex-wrap items-center gap-3 mb-6 lg:mb-8"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
             >
-              {project.tags.map((tag, i) => (
-                <span
+              {project.stats.map((stat, i) => (
+                <div
                   key={i}
-                  className="text-[10px] lg:text-[11px] font-mono uppercase tracking-wider text-white/40 px-3 py-1.5 lg:px-4 lg:py-2 border border-white/[0.1] bg-white/[0.02]"
+                  className="flex flex-col px-4 py-2 border border-white/[0.1] bg-white/[0.02]"
                 >
-                  {tag}
-                </span>
+                  <span className="text-base lg:text-lg font-bold text-white/85 tracking-tight leading-tight">{stat.value}</span>
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-white/30">{stat.label}</span>
+                </div>
               ))}
+              {project.link && project.link !== "#" && (
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/20 bg-white/[0.04] text-[10px] font-mono uppercase tracking-wider text-white/70 hover:text-white hover:border-white/40 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  View on Upwork
+                </a>
+              )}
+              {project.github && project.github !== "#" && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/20 bg-white/[0.04] text-[10px] font-mono uppercase tracking-wider text-white/70 hover:text-white hover:border-white/40 transition-colors"
+                >
+                  <Github className="w-3.5 h-3.5" />
+                  Source Code
+                </a>
+              )}
             </motion.div>
 
             {/* Divider */}
@@ -708,7 +900,25 @@ function ProjectFullView({
             )}
 
 
-            <div className="hidden lg:flex items-center gap-4 text-[10px] font-mono text-white/15 uppercase tracking-wider">
+            <div className="hidden lg:flex items-center gap-4 text-[10px] font-mono text-white/25 uppercase tracking-wider">
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={goPrev}
+                  disabled={activeImage === 0}
+                  aria-label="Previous image"
+                  className="w-7 h-7 border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:border-white/30 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                >
+                  <ChevronUp className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={goNext}
+                  disabled={activeImage === lastIndex}
+                  aria-label="Next image"
+                  className="w-7 h-7 border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:border-white/30 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                >
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+              </div>
               <span>Image {activeImage + 1} of {project.images.length}</span>
               <span>·</span>
               <span>↑↓ Arrow keys · Scroll to navigate</span>
@@ -728,7 +938,7 @@ function ProjectFullView({
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.2, duration: 0.7, ease }}
       >
-        <div className="pointer-events-auto absolute right-0 top-0 bottom-0 w-[40%] h-full">
+        <div className="pointer-events-auto absolute right-0 top-0 bottom-0 w-[46%] xl:w-[44%] h-full">
           <WheelCarousel
             images={project.images}
             activeIndex={activeImage}
@@ -761,16 +971,36 @@ function ProjectFullView({
             >
               <X className="w-5 h-5 text-white/80" />
             </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); goPrev(); }}
+              disabled={activeImage === 0}
+              aria-label="Previous image"
+              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-50 w-12 h-12 border border-white/20 bg-black/50 backdrop-blur-md rounded-full flex items-center justify-center text-white/80 hover:bg-white/[0.1] disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer"
+            >
+              <ChevronUp className="w-5 h-5 -rotate-90" />
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); goNext(); }}
+              disabled={activeImage === lastIndex}
+              aria-label="Next image"
+              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-50 w-12 h-12 border border-white/20 bg-black/50 backdrop-blur-md rounded-full flex items-center justify-center text-white/80 hover:bg-white/[0.1] disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer"
+            >
+              <ChevronDown className="w-5 h-5 -rotate-90" />
+            </button>
             <motion.img
+              key={activeImage}
               src={project.images[activeImage].src}
               alt={project.images[activeImage].label}
-              className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg shadow-2xl"
+              className="max-w-[84vw] max-h-[84vh] object-contain rounded-lg shadow-2xl"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               onClick={(e) => e.stopPropagation()}
             />
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-black/60 border border-white/10 backdrop-blur-md text-[11px] font-mono uppercase tracking-wider text-white/70 pointer-events-none">
+              {project.images[activeImage].label} · {activeImage + 1} / {project.images.length}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -787,7 +1017,7 @@ function BentoCard({
   inView,
   onClick,
 }: {
-  project: (typeof PROJECTS)[number];
+  project: Project;
   index: number;
   inView: boolean;
   onClick: () => void;
@@ -874,13 +1104,14 @@ function BentoCard({
 export function ProjectsSection() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
-  const [selected, setSelected] = useState<(typeof PROJECTS)[number] | null>(null);
+  const [selected, setSelected] = useState<Project | null>(null);
 
   // Listen for custom 'select-project' events from chatbot
   useEffect(() => {
     const handler = (e: Event) => {
-      const projectId = (e as CustomEvent).detail?.projectId;
-      if (projectId) {
+      const rawId = (e as CustomEvent).detail?.projectId;
+      if (rawId) {
+        const projectId = LEGACY_PROJECT_IDS[rawId] ?? rawId;
         const project = PROJECTS.find(p => p.id === projectId);
         if (project) setSelected(project);
       }

@@ -281,6 +281,7 @@ const MARQUEE_ITEMS = [
   "PYTHON", "FASTAPI", "OPENAI", "GEMINI", "LANGCHAIN",
   "COMFYUI", "ASYNCIO", "REACT", "NEXT.JS", "THREE.JS",
   "POSTGRESQL", "REDIS", "WEBSOCKETS", "DOCKER", "AWS", "VERCEL",
+  "TYPESCRIPT", "VERTEX AI", "BIGQUERY ML", "FIRESTORE", "RAILWAY",
 ];
 
 function MarqueeTrack({ reverse = false }: { reverse?: boolean }) {
@@ -385,6 +386,7 @@ export function Hero3D() {
     "Scalable Python Backend Architecture",
     "ComfyUI Workflow Engineering",
     "Production-Grade AI Platforms",
+    "Enterprise 3PL & AI Operations Platforms",
   ], []);
 
   return (

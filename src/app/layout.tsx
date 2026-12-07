@@ -23,7 +23,7 @@ const pixelify = Pixelify_Sans({
 export const metadata: Metadata = {
   title: "Dhruvit Navadiya — AI Automation Engineer & Agentic Systems Developer",
   description:
-    "Portfolio of Dhruvit Navadiya — AI Automation Engineer specializing in multi-agent systems, agentic AI platforms, and full-stack development. Featuring 9 production projects, an AI-powered chatbot assistant, and interactive 3D experiences.",
+    "Portfolio of Dhruvit Navadiya — AI Automation Engineer specializing in multi-agent systems, agentic AI platforms, and full-stack development. Featuring 15 production projects — including an end-to-end 3PL fulfilment operations platform — an AI-powered chatbot assistant, and interactive 3D experiences.",
   keywords: [
     "Dhruvit Navadiya",
     "AI Automation Engineer",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Dhruvit Navadiya — AI Automation Engineer",
     description:
-      "Explore 9 production AI projects, an interactive AI chatbot, and a premium dark-themed portfolio built with Next.js, Three.js, and Framer Motion.",
+      "Explore 15 production AI projects including a 3PL logistics AI platform, an interactive AI chatbot, and a premium dark-themed portfolio built with Next.js, Three.js, and Framer Motion.",
     type: "website",
     url: "https://dhruvit.vercel.app",
     images: [
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Dhruvit Navadiya — AI Automation Engineer",
     description:
-      "Portfolio featuring 9 AI projects, an agentic chatbot assistant, and immersive 3D experiences.",
+      "Portfolio featuring 15 AI projects, an agentic chatbot assistant, and immersive 3D experiences.",
   },
 };
 

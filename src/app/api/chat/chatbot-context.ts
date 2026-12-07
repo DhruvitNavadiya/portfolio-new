@@ -374,40 +374,110 @@ Features:
 
 ---
 
-PROJECT 11: FUTURE FULFILLMENT LOGISTICS (2026)
-Category: Operations Automation
-Tags: Next.js, TypeScript, Node.js, Python, FastAPI, Firebase, Firestore, Playwright
-Upwork: https://www.upwork.com/freelancers/~01c62dbeb138533025
+=====================================================================
+FLAGSHIP 2026 PLATFORM — END-TO-END 3PL FULFILMENT OPERATIONS SUITE (PROJECTS 11-15)
+=====================================================================
 
-Description: A complete e-commerce logistics platform letting sellers view ChannelDock orders, raise investigations, and track case progress. Composed of a Next.js portal, a Node.js email automation worker, and a Python/FastAPI headless browser bot for Freshdesk integrations.
+Projects 11 to 15 are five products of ONE large production system: an end-to-end
+fulfilment operations platform for a Dutch 3PL (third-party logistics) company
+serving roughly 350 e-commerce brands. Dhruvit was the primary engineer
+(about 65% of ~1,294 commits, March to November 2026). The client is deliberately
+described neutrally ("a Dutch 3PL fulfilment platform"); do not speculate about its name.
 
-Features:
-- Seller Dashboard: Next.js seller-facing portal integrating ChannelDock orders and Firebase Auth.
-- Query Submission: Structured investigation form allowing sellers to specify issues, upload evidence directly to Google Drive.
-- Case Tracking: Live case tracker visualizing the lifecycle of an investigation from submission to resolution.
-- Automated Dispatch: Node.js background worker claiming pending cases transactionally and routing them.
-- Carrier Ingestion: Inbound Gmail API processor parsing complex carrier auto-replies.
-- Freshdesk Sync: Python FastAPI service using Camoufox to automate Freshdesk UI operations.
-- Admin Reporting: Data insights mapping carrier responses and ticket closures to individual seller accounts.
+Platform scale:
+- 10 apps + 4 cron workers (13 live Railway services plus Firebase Cloud Functions v2)
+- ~334,000 lines of TypeScript/TSX/Python, ~360 API routes, 70+ screens
+- ~2,900 automated tests across ~340 test files
+- 6 production AI systems: Vertex Gemini RAG, Gemini Vision OCR, AI Invoice/Supplier Judge,
+  OpenUI generative assistant, BigQuery ML TimesFM forecasting, Carrier NL Translator
+- Firestore reads cut from ~430k/day to under 40k/day via a shared live-query snapshot cache
+  and gzipped Cloud Storage snapshots
+- Total run-cost of roughly $27/month (~$21 Railway + ~$6 GCP)
 
 ---
 
-PROJECT 12: FLORIS TV LIVE UPDATES (2026)
-Category: Dashboard UI
-Tags: Next.js, React, Firebase, Firestore
+PROJECT 11: 3PL AI OPERATIONS & FINANCE HUB (2026)   [id: ops-command-hub]
+Category: Enterprise AI Platform
+Tags: Next.js, TypeScript, Vertex AI, Firestore, Cloud Tasks, Twilio, Moneybird, Gmail API
 Upwork: https://www.upwork.com/freelancers/~01c62dbeb138533025
 
-Description: A real-time logistics and warehouse coordination dashboard with an admin back office. Features department-based active worker tracking, subtask assignment, business-hour timers, and complex Excel/CSV operations reporting synchronized via Firestore.
+Description: The command centre of the 3PL platform: 245 API routes, 42 screens, ~190k LOC,
+170 test files. Omnichannel inbox (Gmail Pub/Sub, Twilio WhatsApp, Seller Portal tickets) with
+Vertex Gemini Flash-to-Pro reply drafting, 768-dim Firestore vector RAG over previously sent replies,
+a self-learning human-gated knowledge base, an "Ask AI" assistant with OpenUI generative UI and
+Cloud Tasks delayed-send undo.
 
 Features:
-- TV Operations View: Public live dashboard optimized for warehouse TV display.
-- Drag-and-Drop Mgmt: Interactive workforce assignment allowing managers to drag employees between departments.
-- Task Modals: Detailed task creation and management modal supporting descriptions, employee assignment, attachment uploads via Firebase Storage.
-- Activity Logs: Employee-level detail view showcasing current assignments, active subtasks, historical assignment transitions.
-- Admin Workspace: Password-protected administrative control panel enabling detailed task creation.
-- Time Tracking Engine: Business-logic driven time tracker enforcing Netherlands local time (Europe/Amsterdam).
-- Data Export Pipeline: Advanced reporting tools generating highly structured Excel workbooks featuring daily KPI summaries.
-- Live Sync Engine: Firestore-backed synchronization keeping dashboard screens and active Modals constantly refreshed.
+- Command Dashboard, AI Support Workspace, Inbox management, Carrier Investigations board, Global order search, Action items.
+- Hybrid Finance: Moneybird bank sync, deterministic matching rules plus a Gemini Supplier Identity Judge, staged receivables dunning and formal-notice PDFs.
+- In-house E-Signature (replaced DocuSign): SHA-256 OTP verification, PDF hashing, hash-chained audit log.
+- ATS Recruitment that auto-provisions the panel and WMS accounts and HR files on hire; live floor attendance.
+- Manual logging and pack-mistake analytics (sequential IDs like ML-000123, CMR PDFs).
+- Live parcel-sorter monitor (Node 24 ingest, up to 500-scan batches, O(periods) writes, 5-second exception feed).
+- Pipedrive to Meta CAPI and HMAC WMS order-repair webhooks, per-person module RBAC plus IP allowlist.
+
+---
+
+PROJECT 12: WORKFORCE PLANNER & EMPLOYEE PWA (2026)   [id: workforce-planner]
+Category: Scheduling & PWA
+Tags: Next.js, TypeScript, Firestore, PWA, Web Push, PDF Export, Tailwind CSS
+Upwork: https://www.upwork.com/freelancers/~01c62dbeb138533025
+
+Description: A deterministic pure-TypeScript roster optimizer (no black-box ML, 250+ tests) on a dedicated
+EU Firestore database with strict per-employee projections and atomic draft, approve, publish transactions.
+
+Features:
+- Dutch labor-law enforcement: 9h max shift, at least 11h cross-week rest, automatic break placement (over 4h: 30m; over 6h: 30m+15m snapped to warehouse bell times), explainable rejection codes for each skipped candidate.
+- Admin app: weekly roster, staffing targets, leave requests, shift exchange, same-day cover, hours and attendance review, sick reports, packing-mistake review, planning profiles, period KPI PDF reports.
+- Installable bilingual (NL/EN) Employee PWA: next-shift briefing, break timeline, iCal feed, 14-day locked availability patterns, shift swaps, leave requests, worked-hour verification, VAPID Web Push and signed HMAC OTP relay.
+
+---
+
+PROJECT 13: AI RETURNS TERMINAL & QR KIOSKS (2026)   [id: ai-returns-kiosks]
+Category: Edge Vision & Hardware
+Tags: Next.js, TypeScript, Vertex AI, Cloud Storage, Firestore, PWA, QR / Barcode
+Upwork: https://www.upwork.com/freelancers/~01c62dbeb138533025
+
+Description: Two glove-friendly bilingual (NL/EN) Next.js 16 warehouse edge PWAs.
+
+Features:
+- AI Returns Terminal: 21 API routes, 41 test files (400+ cases) plus a real-photo OCR benchmark. Hedged Vertex Gemini Vision OCR with OCR repair, 12h HMAC-signed scan tokens (one AI read per parcel), 0 database reads per scan via gzipped 14,000-SKU Cloud Storage snapshots, multi-strategy matching (tracking index, order-ID variants, fuzzy customer/EAN), live seller QC/SOP alerts, hedged WMS booking with per-order locks and read-back verification, swipe-to-resolve Exceptions Shelf.
+- QR Warehouse Kiosk Suite: iPad/tablet kiosks (qr-scanner/jsQR plus USB/Bluetooth barcode-gun HID mode), device-bound auth with signed QR badges, clock-in/out with "back from sick" detection, colour-coded break kiosk, 2-scan handheld scanner custody tracking.
+
+---
+
+PROJECT 14: SELF-SERVICE B2B SELLER PORTAL (2026)   [id: b2b-seller-portal]
+Category: Multi-Tenant B2B
+Tags: Next.js, TypeScript, Firestore, ChannelDock WMS, Firebase, Tailwind CSS
+Upwork: https://www.upwork.com/freelancers/~01c62dbeb138533025
+
+Description: Multi-tenant Next.js 16 portal (30 API routes) serving ~350 e-commerce brands with strict
+server-enforced tenant isolation. This replaces the earlier v1 seller portal.
+
+Features:
+- Passwordless email magic-link login, corporate-domain alias auto-join, audited single-use-nonce staff impersonation.
+- Live multi-channel WMS order explorer (Shopify, Bol.com, WooCommerce) searchable by SKU/EAN/tracking, with one-click query filing.
+- Proof-gated carrier damage/missing claims and a Credit-Note Kanban (Credit Open to Credit Put on Invoice).
+- Zero-sync shared Firestore support documents (same document as the Admin Hub, internal agent notes stripped server-side).
+- Self-service team access controls.
+
+---
+
+PROJECT 15: REAL-TIME SHIFT BOARD & ML FORECAST (2026)   [id: warehouse-shift-board]
+Category: Logistics & ML
+Tags: Next.js, TypeScript, BigQuery ML, Vertex AI, Firestore, Recharts, Framer Motion, Railway
+Upwork: https://www.upwork.com/freelancers/~01c62dbeb138533025
+
+Description: Real-time warehouse operations cockpit and floor displays (Next.js 16, Tailwind 4, Recharts,
+Framer Motion; 48 API routes, 16 screens, 4 cron services, 85 test files / 931 tests, ~1s load,
+at most 90s freshness, gzipped TV payloads). This supersedes the earlier "Floris TV" v1 dashboard.
+
+Features:
+- Live carrier cut-offs and 99.8% SLA engine (DPD/FedEx, DHL, PostNL/GLS) with a WMS rate-budget brake protecting the shared ChannelDock API key.
+- Hybrid statistical plus Google TimesFM forecasting through BigQuery ML AI.FORECAST (300 inline forecasts in 37s, 0 bytes billed, evidence-only blending).
+- Identical-order grouping for bulk batch picking and per-person mutation analytics (targets of 75 pick lines/h and 60 orders/h).
+- Gamified 16:9 Wall TV Scoreboard (hourly crowns/records) and Picker Batch Tablet Wall.
+- Gemini Vision schedule-screenshot import and payroll-ready hours with 15-minute rounding and evening/weekend surcharges.
 
 =====================================================================
 Technical Highlights: Multimodal LLM orchestration, Base64 image encoding, JSON schema structuring, Frontend animation engine.
@@ -420,18 +490,20 @@ Languages: Python, SQL, JavaScript, TypeScript, C/C++
 
 Backend Frameworks: FastAPI, Flask, AsyncIO, WebSockets, REST API Design, Node.js
 
-AI Systems: OpenAI API, Gemini (Vertex AI), Whisper, LangChain, RAG Systems,
+AI Systems: OpenAI API, Gemini (Vertex AI Flash/Pro + Vision OCR), BigQuery ML (Google TimesFM forecasting), Firestore Vector Search (RAG), Whisper, LangChain, OpenUI generative UI,
 Function Calling, Agentic Workflows, Prompt Engineering, ComfyUI, Fal AI, Together AI
 
-Cloud & DevOps: AWS S3, Cloudflare R2, Vercel, Render, Railway, Docker,
+Cloud & DevOps: AWS S3, Cloudflare R2, Google Cloud (Cloud Storage, Cloud Tasks, Cloud Functions v2, Pub/Sub), Vercel, Render, Railway, Docker,
 CI/CD Pipelines, Linux, GitHub, Git
 
-Databases: PostgreSQL, MongoDB, Redis, Pinecone (Vector DB), Prisma, Supermemory
+Databases: Firestore, PostgreSQL, MongoDB, Redis, SQLite, Pinecone (Vector DB), Prisma, Supermemory
 
 Media & Workflow Engineering: ComfyUI, SDXL, Image-to-Video Pipelines,
 Workflow Orchestration, Multi-Agent Systems, IPAdapter, InsightFace
 
-Frontend: Next.js, React, TailwindCSS, GSAP, Framer Motion, Lenis (Smooth Scrolling)
+Frontend: Next.js, React, TailwindCSS, GSAP, Framer Motion, Recharts, PWA / Web Push, Lenis (Smooth Scrolling)
+
+Integrations: Twilio WhatsApp, Gmail API + Pub/Sub, Moneybird, ChannelDock WMS, Pipedrive, Meta CAPI, Shopify, Bol.com, WooCommerce
 
 Favorite Dev Tools: Antigravity, Cursor, Git, GitHub Copilot, Higgsfield, Notion, Google AI Studio, Google Labs (all tools), LM Arena, Qwen Chat, Loveart, Rocket.new, Lovable, plus many of my own custom-built tools.
 
@@ -484,7 +556,7 @@ Website Sections:
 - Hero: Cinematic introduction with animated typography
 - Experience: Auto-sliding marquee showing work history at Nextbase Solutions, Stypix, and Coderbabu Infotech
 - Skills: Interactive 2D physics sandbox where tech skill icons bounce, collide, and can be dragged around (built with Matter.js)
-- Projects: Bento-box grid layout with interactive wheel carousel for browsing project screenshots and descriptions
+- Projects: Bento-box grid of 15 projects (5 flagship 3PL platform products first) with an interactive wheel carousel for browsing project screenshots, metrics and descriptions
 - Contact: Brutalist terminal-style contact form powered by Web3Forms API
 - Footer: Final CTA section
 

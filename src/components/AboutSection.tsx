@@ -90,7 +90,7 @@ export function AboutSection() {
         transition={{ delay: 0.5, duration: 0.6 }}
       >
         <div className="w-4 h-4 border-b border-l border-white/10 mb-2" />
-        <span className="text-[10px] font-mono text-white/15 block">© 2024</span>
+        <span className="text-[10px] font-mono text-white/15 block">© {new Date().getFullYear()}</span>
       </motion.div>
 
       {/* Bottom-right */}
@@ -228,8 +228,8 @@ export function AboutSection() {
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.8, duration: 0.6 }}
             >
-              "Building intelligent systems that think, adapt, and scale —
-              one agent at a time."
+              &ldquo;Building intelligent systems that think, adapt, and scale —
+              one agent at a time.&rdquo;
             </motion.p>
           </div>
 
