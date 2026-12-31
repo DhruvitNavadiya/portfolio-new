@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { useChat } from "@ai-sdk/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send, Loader2 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useLenis } from "lenis/react";
 
 import ReactMarkdown from 'react-markdown';
@@ -106,6 +107,8 @@ export function ChatAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const lenis = useLenis();
+  const router = useRouter();
+  const pathname = usePathname();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   /* ── Fetch interceptor — watches SSE for tool actions ── */
@@ -128,7 +131,9 @@ export function ChatAssistant() {
                 if (!processedKeys.has(key)) {
                   processedKeys.add(key);
                   const sectionId = match[1];
-                  if (lenis) {
+                  if (!document.getElementById(sectionId)) {
+                    router.push(`/#${sectionId}`);
+                  } else if (lenis) {
                     const el = document.getElementById(sectionId);
                     if (el) {
                       setTimeout(() => lenis.scrollTo(el, { offset: -80, duration: 1.2 }), 300);
@@ -142,19 +147,13 @@ export function ChatAssistant() {
             }
             // Handle open_project
             if (text.includes('open_project')) {
-              const pidMatch = text.match(/"projectId"\s*:\s*"([a-zA-Z_-]+)"/);
+              const pidMatch = text.match(/"projectId"\s*:\s*"([\w-]+)"/);
               if (pidMatch) {
                 const key = `proj-${pidMatch[1]}-${text.length}`;
                 if (!processedKeys.has(key)) {
                   processedKeys.add(key);
                   const projectId = pidMatch[1];
-                  setTimeout(() => {
-                    const el = document.getElementById('projects');
-                    if (el) window.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
-                  }, 300);
-                  setTimeout(() => {
-                    window.dispatchEvent(new CustomEvent('select-project', { detail: { projectId } }));
-                  }, 800);
+                  setTimeout(() => router.push(`/work/${projectId}`), 800);
                 }
               }
             }
@@ -204,7 +203,7 @@ export function ChatAssistant() {
     };
 
     return () => { window.fetch = origFetch; };
-  }, [lenis]);
+  }, [lenis, router]);
 
   const { messages, status, sendMessage } = useChat({
     api: '/api/chat',
@@ -227,11 +226,11 @@ export function ChatAssistant() {
   const [contactInView, setContactInView] = useState(false);
   useEffect(() => {
     const contact = document.getElementById('contact');
-    if (!contact) return;
+    if (!contact) return setContactInView(false);
     const observer = new IntersectionObserver(([entry]) => setContactInView(entry.isIntersecting));
     observer.observe(contact);
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   // Greeting bubble auto-dismiss
   const [showGreeting, setShowGreeting] = useState(true);

@@ -348,3 +348,143 @@ body::-webkit-scrollbar,
     scroll-behavior: auto !important;
   }
 }
+
+@property --r {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@layer components {
+/* ---------- Halftone pictures ---------- */
+.halftone {
+  --x: 50%;
+  --y: 50%;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #000;
+  transition: --r 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.halftone-dots {
+  mask-image: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) * 0.8), #000 var(--r));
+}
+@media (hover: hover) {
+  .halftone:hover,
+  a:hover .halftone {
+    --r: 48%;
+  }
+}
+a:focus-visible .halftone,
+a:active .halftone {
+  --r: 140%;
+}
+@keyframes develop {
+  from { --r: 0%; }
+  to { --r: 140%; }
+}
+.halftone-develop {
+  --r: 140%;
+  animation: develop 1.6s 0.35s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+/* Touch screens have no pointer to follow, so pictures develop as they scroll into view */
+@media (hover: none) {
+  .halftone { --r: 140%; }
+  @supports (animation-timeline: view()) {
+    .halftone:not(.halftone-develop) {
+      animation: develop linear both;
+      animation-timeline: view();
+      animation-range: entry 70% cover 48%;
+    }
+  }
+}
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .halftone,
+  .halftone:not(.halftone-develop) { animation: none; transition: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---------- Interactive pieces ---------- */
+.demo {
+  border: 1px solid rgb(255 255 255 / 0.25);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.demo-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 1.25rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.chip:hover { border-color: #fff; color: #fff; }
+@keyframes rack-pull {
+  from { transform: none; }
+}
+.rack-picked {
+  transform: translate(var(--dx), var(--dy));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rack-picked { animation: rack-pull 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+}
+
+/* ---------- Long text ---------- */
+.post { font-size: 1.125rem; line-height: 1.7; color: rgb(255 255 255 / 0.8); }
+.post > * + * { margin-top: 1.4em; }
+.post > :is(p, h2, ul, ol) { max-width: 40rem; }
+.post h2 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: #fff; margin-top: 2.2em; }
+.post h2 + * { margin-top: 0.7em; }
+.post ul { list-style: disc; padding-left: 1.2em; }
+.post ol { list-style: decimal; padding-left: 1.4em; }
+.post li + li { margin-top: 0.4em; }
+.post p a, .post li a { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+.post strong { color: #fff; font-weight: 600; }
+.post > figure { margin-block: 2.5em; }
+.post > figure:not(.demo) figcaption { font-size: 0.9375rem; color: rgb(255 255 255 / 0.65); margin-top: 0.75rem; }
+
+/* ---------- Page headings ---------- */
+.page-title {
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.page-intro {
+  margin-top: 1.5rem;
+  max-width: 44rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.75);
+  text-wrap: pretty;
+}
+.section-title {
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+main a:focus-visible,
+main button:focus-visible,
+main input:focus-visible,
+main select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+}

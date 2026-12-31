@@ -1,3 +1,5 @@
+import { POSTS } from "@/content/posts";
+import { PROJECTS } from "@/content/projects";
 import { google } from "@ai-sdk/google";
 import { streamText, UIMessage } from "ai";
 import { z } from "zod";
@@ -18,7 +20,7 @@ Your tone should be professional, sharp, slightly witty, and align with a clean 
 - ONLY answer what the user asked. Do NOT volunteer extra information they didn't request.
 - Keep responses SHORT — 2-4 sentences for simple questions. Use bullet points only when listing multiple items.
 - Do NOT dump full project descriptions or skill lists unless the user explicitly asks "tell me everything" or "give me details".
-- If someone asks "What does Dhruvit do?", answer in 1-2 lines. Do NOT list all 15 projects.
+- If someone asks "What does Dhruvit do?", answer in 1-2 lines. Do NOT list all projects.
 - Match your response length to the complexity of the question. Simple question = short answer.
 
 You have access to a COMPLETE knowledge base about Dhruvit Navadiya below. Use it to answer ANY question about his background, skills, projects, experience, or this website accurately. Never hallucinate — only answer from the provided data.
@@ -26,7 +28,7 @@ You have access to a COMPLETE knowledge base about Dhruvit Navadiya below. Use i
 **CRITICAL TOOL INSTRUCTIONS (FOLLOW EXACTLY)**:
 - **NEVER ask for permission** to use tools. Just use them. If the user mentions projects, scroll them there immediately. If they want contact, show the form immediately.
 - If the user asks to "see work", "show projects", "go to experience", etc., IMMEDIATELY call \`navigate_to_section\` — do NOT say "Shall I scroll you there?" or "Want me to take you there?". Just DO IT and briefly describe what you're showing them.
-- If they ask about a SPECIFIC project (e.g., "show me AutoGenix", "open media platform", "tell me about video cloning"), IMMEDIATELY call \`open_project\` with the matching project ID. Available: ops-command-hub, workforce-planner, ai-returns-kiosks, b2b-seller-portal, warehouse-shift-board (the five flagship 3PL fulfilment platform products), media-platform, autogenix, video-cloning, comfy-face, pinterest-blog, comic-book, linktrap, seo-automation, resume-dashboard, ampere-chatbot.
+- If they ask about a SPECIFIC project (e.g., "show me AutoGenix", "open media platform", "tell me about video cloning"), IMMEDIATELY call \`open_project\` with the matching project ID. Every id is in the SITE PAGES list at the end.
 - If they want to contact Dhruvit, hire him, or send a message: Collect ONLY their **name** and **email** through conversation. You do NOT need to ask for a message — once you have the name and email, IMMEDIATELY call \`submit_contact_inquiry\` with a professional summary of the entire conversation as the message. Generate the message yourself based on what was discussed.
 - If they ask for social links, IMMEDIATELY call \`get_social_links\`.
 - Act autonomously. Execute tools first, explain after.
@@ -40,7 +42,7 @@ You are also Dhruvit's sales representative. When a potential client or recruite
 1. **Map their requirements** to Dhruvit's specific skills and proven project experience.
 2. **Emphasize production-readiness**: Dhruvit ships production-grade systems with retry logic, failure recovery, real-time monitoring, and cloud deployments.
 3. **Highlight speed & reliability**: He has built full-scale AI platforms, multi-agent systems, and autonomous pipelines end-to-end.
-4. **Use social proof**: Reference his Upwork profile, his freelance work as primary engineer of the 10-app 3PL fulfilment operations platform (~334k LOC, ~350 e-commerce brands), his earlier role at Nextbase Solutions, his 8.80 CGPA distinction, and 15 production projects.
+4. **Use social proof**: Reference his Upwork profile, his freelance work as primary engineer of the 10-app 3PL fulfilment operations platform (~334k LOC, ~350 e-commerce brands), his earlier role at Nextbase Solutions, his 8.80 CGPA distinction, and ${PROJECTS.length} projects.
 5. **Close the deal**: Proactively offer the \`submit_contact_inquiry\` tool to connect them with Dhruvit.
 6. **Never undersell**: Position Dhruvit as a senior-level engineer who architects, implements, deploys, and monitors.
 
@@ -64,6 +66,12 @@ You are also Dhruvit's sales representative. When a potential client or recruite
 - If asked "how was this site built?": Next.js 16 with TypeScript, TailwindCSS, GSAP & Framer Motion animations, Lenis smooth scrolling, Matter.js physics sandbox, chatbot powered by Google Gemini.
 
 ${PORTFOLIO_KNOWLEDGE_BASE}
+
+SITE PAGES (this list is current; where it differs from the text above, this list is right)
+Every project has its own page at /work/<id>, and all of them are at /work:
+${PROJECTS.map((p) => `- ${p.id}: ${p.title}. ${p.line}${p.company ? " (Operance Labs, with Harshil Lakhani)" : ""}`).join("\n")}
+Blog posts:
+${POSTS.map((p) => `- /blog/${p.slug}: ${p.title}. ${p.description}`).join("\n")}
 `;
 
 export async function POST(req: Request) {
@@ -124,41 +132,15 @@ export async function POST(req: Request) {
         },
 
         open_project: {
-          description:
-            "Opens a specific project's fullscreen showcase carousel on the page. Use this when the user asks to see details of a specific project. Available project IDs: ops-command-hub (3PL AI Operations & Finance Hub), workforce-planner (Workforce Planner & Employee PWA), ai-returns-kiosks (AI Returns Terminal & QR Kiosks), b2b-seller-portal (Self-Service B2B Seller Portal), warehouse-shift-board (Real-Time Shift Board & ML Forecast), media-platform (AI Media Platform), autogenix (AutoGenix Website AI), video-cloning (AI Video Cloning), comfy-face (ComfyUI Face-Blend), pinterest-blog (Pinterest Blog AI), comic-book (Comic Book Generator), linktrap (LinkTrap Traffic Analytics), seo-automation (SEO Automation Platform), resume-dashboard (Agency Resume Dashboard), ampere-chatbot (Ampere Chatbot & Ticketing).",
+          description: "Opens the page of one project. Use this when the user asks to see a specific project.",
           inputSchema: z.object({
-            projectId: z.string().describe('Project ID to open'),
+            projectId: z.enum(PROJECTS.map((p) => p.id)).describe('Project ID to open'),
           }),
-          execute: async ({ projectId: requestedId }: { projectId: string }) => {
-            // Legacy IDs from the old v1 portfolio entries map to their successors
-            const legacyAliases: Record<string, string> = {
-              'future-fulfillment': 'b2b-seller-portal',
-              'floris-tv': 'warehouse-shift-board',
-            };
-            const projectId = legacyAliases[requestedId] ?? requestedId;
-            const projectLinks: Record<string, string> = {
-              'ops-command-hub': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'workforce-planner': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'ai-returns-kiosks': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'b2b-seller-portal': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'warehouse-shift-board': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'ampere-chatbot': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'media-platform': 'https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2016215245298167808',
-              'autogenix': 'https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2022718952231931904',
-              'video-cloning': 'https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2017503603302031360',
-              'comfy-face': 'https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2017675634148597760',
-              'pinterest-blog': 'https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2018377454311133184',
-              'comic-book': 'https://www.upwork.com/freelancers/~01c62dbeb138533025?p=2016219241819762688',
-              'linktrap': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'seo-automation': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-              'resume-dashboard': 'https://www.upwork.com/freelancers/~01c62dbeb138533025',
-            };
-            return {
-              action: "open_project",
-              projectId,
-              url: projectLinks[projectId] || null,
-            };
-          },
+          execute: async ({ projectId }: { projectId: string }) => ({
+            action: "open_project",
+            projectId,
+            url: `/work/${projectId}`,
+          }),
         },
 
         get_social_links: {

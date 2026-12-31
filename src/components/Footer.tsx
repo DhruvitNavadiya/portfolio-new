@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowUpRight, Github, Linkedin, Mail, Twitter, ChevronUp } from "lucide-react";
+import Link from "next/link";
 import { useLenis } from "lenis/react";
 
 export function Footer() {
@@ -107,8 +108,8 @@ export function Footer() {
                 {/* Glow ring behind button */}
                 <div className="absolute -inset-4 bg-white/[0.03] blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 
-                <button 
-                  onClick={() => lenis?.scrollTo("#contact", { duration: 1.5, easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) })}
+                <Link
+                  href="/#contact"
                   className="group relative px-12 py-5 bg-white text-black text-[11px] font-mono tracking-[0.25em] font-bold uppercase transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,0.1)] flex items-center gap-4 overflow-hidden"
                 >
                   {/* Sweep effect */}
@@ -125,7 +126,7 @@ export function Footer() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, delay: 0.8 }}
                   />
-                </button>
+                </Link>
               </motion.div>
             </div>
 

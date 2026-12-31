@@ -2,32 +2,40 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/react";
 
 const LINKS = [
-  { id: "about", label: "About" },
-  { id: "services", label: "Services" },
-  { id: "projects", label: "Work" },
-  { id: "experience", label: "Experience" },
-  { id: "skills", label: "Skills" },
-  { id: "contact", label: "Contact" },
+  { href: "/#about", label: "About" },
+  { href: "/#services", label: "Services" },
+  { href: "/work", label: "Work", section: "projects" },
+  { href: "/blog", label: "Blog", section: "blog" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#contact", label: "Contact" },
 ];
+
+const sectionOf = (l: (typeof LINKS)[number]) => l.section ?? l.href.slice(2);
 
 const easeOut = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
 
 /* ================================================================== */
-/*  SITE NAV — slides in once the hero is scrolled past                */
+/*  SITE NAV — on the home page it slides in once the hero is past   */
 /* ================================================================== */
 export function SiteNav() {
   const lenis = useLenis();
-  const [visible, setVisible] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const pathname = usePathname();
+  const home = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  const [section, setSection] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const visible = !home || scrolled;
+  const isActive = (l: (typeof LINKS)[number]) => (home ? section === sectionOf(l) : pathname.startsWith(l.href));
 
   /* Show the bar after most of the hero has scrolled away; the hero has its own marquee up top */
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.75);
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.75);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -35,21 +43,23 @@ export function SiteNav() {
 
   /* Highlight the section that crosses the middle of the viewport */
   useEffect(() => {
-    const sections = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean) as HTMLElement[];
+    const sections = LINKS.map((l) => document.getElementById(sectionOf(l))).filter(Boolean) as HTMLElement[];
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        for (const e of entries) if (e.isIntersecting) setSection(e.target.id);
       },
       { rootMargin: "-45% 0px -50% 0px" }
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
-  const go = (id: string) => {
+  /* On the home page, links to one of its sections glide there instead of jumping */
+  const go = (e: React.MouseEvent, href: string) => {
     setOpen(false);
-    if (lenis) lenis.scrollTo(`#${id}`, { duration: 1.6, easing: easeOut });
-    else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    if (!home || !href.startsWith("/#") || !lenis) return;
+    e.preventDefault();
+    lenis.scrollTo(href.slice(1), { duration: 1.6, easing: easeOut });
   };
 
   return (
@@ -67,45 +77,47 @@ export function SiteNav() {
               aria-label="Primary"
               className="pointer-events-auto flex items-center gap-1 w-full max-w-4xl pl-4 pr-1.5 py-1.5 border border-white/[0.1] bg-black/70 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.5)]"
             >
-              <button
-                onClick={() => (lenis ? lenis.scrollTo(0, { duration: 1.6, easing: easeOut }) : window.scrollTo({ top: 0, behavior: "smooth" }))}
-                className="mr-auto text-sm font-bold tracking-tight text-white/90 hover:text-white transition-colors"
-                aria-label="Back to top"
+              <Link
+                href="/"
+                onClick={(e) => {
+                  if (!home || !lenis) return;
+                  e.preventDefault();
+                  lenis.scrollTo(0, { duration: 1.6, easing: easeOut });
+                }}
+                className="mr-auto inline-flex items-center min-h-11 text-base font-semibold tracking-tight text-white"
               >
-                Dhruvit<span className="text-white/35">.</span>
-              </button>
+                Dhruvit Navadiya
+              </Link>
 
               {/* Desktop links */}
-              <ul className="hidden md:flex items-center gap-0.5">
-                {LINKS.map((l) => (
-                  <li key={l.id}>
-                    <button
-                      onClick={() => go(l.id)}
-                      aria-current={active === l.id ? "true" : undefined}
-                      className={`relative px-3 py-2 text-[11px] font-mono uppercase tracking-[0.15em] transition-colors ${
-                        active === l.id ? "text-white" : "text-white/45 hover:text-white/80"
-                      }`}
+              <ul className="hidden md:flex items-center">
+                {LINKS.slice(0, -1).map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      onClick={(e) => go(e, l.href)}
+                      aria-current={isActive(l) ? (home ? "true" : "page") : undefined}
+                      className={`relative inline-flex items-center min-h-11 px-3 text-[0.9375rem] transition-colors ${isActive(l) ? "text-white" : "text-white/70 hover:text-white"}`}
                     >
                       {l.label}
-                      {active === l.id && (
-                        <motion.span layoutId="nav-active" className="absolute left-3 right-3 -bottom-0.5 h-px bg-white/70" />
-                      )}
-                    </button>
+                      {isActive(l) && <motion.span layoutId="nav-active" className="absolute left-3 right-3 bottom-1.5 h-px bg-white" />}
+                    </Link>
                   </li>
                 ))}
               </ul>
 
-              <button
-                onClick={() => go("contact")}
-                className="hidden sm:flex items-center gap-1.5 ml-2 px-4 py-2 bg-white text-black text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-white/85 transition-colors"
+              <Link
+                href="/#contact"
+                onClick={(e) => go(e, "/#contact")}
+                className="hidden sm:inline-flex items-center min-h-11 ml-2 px-4 bg-white text-black text-[0.9375rem] font-medium hover:bg-white/85 transition-colors"
               >
-                Hire Me <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
+                Hire me
+              </Link>
 
               {/* Mobile menu toggle */}
               <button
                 onClick={() => setOpen((o) => !o)}
-                className="md:hidden ml-1 w-9 h-9 flex items-center justify-center text-white/80 hover:text-white"
+                className="md:hidden ml-1 w-11 h-11 flex items-center justify-center text-white/80 hover:text-white"
                 aria-label={open ? "Close menu" : "Open menu"}
                 aria-expanded={open}
                 aria-controls="mobile-nav"
@@ -129,20 +141,16 @@ export function SiteNav() {
             transition={{ duration: 0.25 }}
           >
             <ul className="py-2">
-              {LINKS.map((l, i) => (
-                <li key={l.id}>
-                  <button
-                    onClick={() => go(l.id)}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 text-left text-sm font-mono uppercase tracking-[0.15em] ${
-                      active === l.id ? "text-white" : "text-white/55"
-                    }`}
+              {LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    onClick={(e) => go(e, l.href)}
+                    aria-current={isActive(l) ? (home ? "true" : "page") : undefined}
+                    className={`flex items-center min-h-12 px-5 text-lg ${isActive(l) ? "text-white" : "text-white/70"}`}
                   >
-                    <span>
-                      <span className="text-white/25 mr-3">{String(i + 1).padStart(2, "0")}</span>
-                      {l.label}
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 text-white/30" />
-                  </button>
+                    {l.label}
+                  </Link>
                 </li>
               ))}
             </ul>

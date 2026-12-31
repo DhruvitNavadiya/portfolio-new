@@ -574,7 +574,8 @@ Website Sections:
 - Hero: Cinematic introduction with animated typography
 - Experience: Stacking cards showing work history: freelance (Jan 2026 — present), Nextbase Solutions, Stypix, and Coderbabu Infotech
 - Skills: Interactive 2D physics sandbox where tech skill icons bounce, collide, and can be dragged around (built with Matter.js)
-- Projects: Bento-box grid of 15 projects (5 flagship 3PL platform products first) with an interactive wheel carousel for browsing project screenshots, metrics and descriptions
+- Work: selected projects on the home page, all of them at /work, each with its own case study
+- Blog: posts at /blog, some with interactive demos
 - Contact: Brutalist terminal-style contact form powered by Web3Forms API
 - Footer: Final CTA section
 

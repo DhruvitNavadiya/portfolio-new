@@ -339,10 +339,10 @@ function TechBadges() {
 /*  STATS ROW                                                          */
 /* ================================================================== */
 const STATS = [
-  { label: "Projects", value: "15+" },
+  { label: "Projects", value: "22" },
   { label: "Experience", value: "3.5 yrs" },
   { label: "AI Models", value: "10+" },
-  { label: "Uptime", value: "99.9%" },
+  { label: "Sellers served", value: "350" },
 ];
 
 function StatsRow() {
@@ -352,7 +352,7 @@ function StatsRow() {
       {STATS.map((stat, i) => (
         <div key={i} className="text-center group">
           <div className="text-lg font-bold text-white/80 tracking-tight group-hover:text-white transition-colors">{stat.value}</div>
-          <div className="text-[9px] uppercase tracking-[0.25em] text-white/30 font-mono mt-1">{stat.label}</div>
+          <div className="text-sm text-white/70 mt-1">{stat.label}</div>
           <div className="h-px w-0 group-hover:w-full bg-white/30 mt-1.5 transition-all duration-300 mx-auto" />
         </div>
       ))}
@@ -460,7 +460,7 @@ export function Hero3D() {
             <span className="block overflow-hidden">
               <motion.span {...slideUp(0.5)} className="block">Dhruvit</motion.span>
             </span>{" "}
-            <span className="block overflow-hidden">
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
               <motion.span {...slideUp(0.65)} className="block">Navadiya</motion.span>
             </span>
           </h1>

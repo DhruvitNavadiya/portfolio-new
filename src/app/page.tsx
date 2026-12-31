@@ -3,13 +3,10 @@ import { Hero3D } from "@/components/Hero3D";
 import { AboutSection } from "@/components/AboutSection";
 import { ServicesSection } from "@/components/ServicesSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
-import { ProjectsSection } from "@/components/ProjectsSection";
+import { LatestPosts, SelectedWork } from "@/components/SelectedWork";
 import { SkillsSection } from "@/components/SkillsSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
-
-import { ChatAssistant } from "@/components/ChatAssistant";
-import { SiteNav } from "@/components/SiteNav";
 
 const SITE_URL = "https://dhruvitnavadiya.vercel.app";
 
@@ -35,22 +32,21 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <main>
+    <main id="main">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <SiteNav />
       <Hero3D />
       <div className="h-12 md:h-16 bg-black" />
       <AboutSection />
       <ServicesSection />
-      <ProjectsSection />
+      <SelectedWork />
       <ExperienceSection />
       <SkillsSection />
+      <LatestPosts />
       <ContactSection />
       <Footer />
-      <ChatAssistant />
     </main>
   );
 }
