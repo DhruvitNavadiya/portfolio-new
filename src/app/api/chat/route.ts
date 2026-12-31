@@ -5,6 +5,11 @@ import { PORTFOLIO_KNOWLEDGE_BASE } from "./chatbot-context";
 
 export const maxDuration = 30;
 
+// Bound the cost of a single request to this public endpoint
+// ponytail: no per-visitor rate limit; add a Vercel Firewall rule on /api/chat for that
+const MAX_MESSAGES = 20;
+const MAX_CHARS = 4000;
+
 const SYSTEM_PROMPT = `
 You are Dhruvit's personal, highly capable AI assistant embedded directly into his Neo-Brutalist portfolio website. 
 Your tone should be professional, sharp, slightly witty, and align with a clean futuristic aesthetic.
@@ -63,7 +68,11 @@ ${PORTFOLIO_KNOWLEDGE_BASE}
 
 export async function POST(req: Request) {
   try {
-    const { messages }: { messages: UIMessage[] } = await req.json();
+    const { messages: allMessages }: { messages: UIMessage[] } = await req.json();
+    if (!Array.isArray(allMessages)) {
+      return Response.json({ error: "messages must be an array" }, { status: 400 });
+    }
+    const messages = allMessages.slice(-MAX_MESSAGES);
 
     console.log("[CHAT API] Received", messages.length, "messages");
 
@@ -86,7 +95,7 @@ export async function POST(req: Request) {
       }
       // Only keep messages with actual text
       if (text && (m.role === 'user' || m.role === 'assistant')) {
-        cleanMessages.push({ role: m.role, content: text });
+        cleanMessages.push({ role: m.role, content: text.slice(0, MAX_CHARS) });
       }
     }
 
@@ -97,7 +106,7 @@ export async function POST(req: Request) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const result = streamText({
-          model: google("gemini-2.5-flash"),
+          model: google("gemini-3.5-flash-lite"),
           system: SYSTEM_PROMPT,
           messages: cleanMessages,
           temperature: 0.7,

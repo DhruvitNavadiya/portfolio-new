@@ -223,6 +223,16 @@ export function ChatAssistant() {
     setInput('');
   };
 
+  // On phones the floating button sits on top of the contact form's submit button
+  const [contactInView, setContactInView] = useState(false);
+  useEffect(() => {
+    const contact = document.getElementById('contact');
+    if (!contact) return;
+    const observer = new IntersectionObserver(([entry]) => setContactInView(entry.isIntersecting));
+    observer.observe(contact);
+    return () => observer.disconnect();
+  }, []);
+
   // Greeting bubble auto-dismiss
   const [showGreeting, setShowGreeting] = useState(true);
   useEffect(() => {
@@ -234,7 +244,7 @@ export function ChatAssistant() {
   return (
     <>
       {/* ── Floating Action Button + Greeting ── */}
-      <div className="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-[100] flex flex-col items-end gap-3">
+      <div className={`fixed bottom-6 right-6 md:bottom-10 md:right-10 z-[100] flex flex-col items-end gap-3 ${contactInView ? "max-md:hidden" : ""}`}>
         <AnimatePresence>
           {!isOpen && showGreeting && (
             <motion.div
@@ -259,6 +269,7 @@ export function ChatAssistant() {
               exit={{ scale: 0, opacity: 0 }}
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.93 }}
+              aria-label="Open chat assistant"
               onClick={() => { setIsOpen(true); setShowGreeting(false); }}
               className="group relative flex items-center justify-center w-14 h-14 md:w-16 md:h-16 bg-[#0d0d0d] border border-white/[0.12] hover:border-white/25 transition-all duration-300"
               style={{ boxShadow: "0 0 30px rgba(6,182,212,0.08), 0 0 60px rgba(6,182,212,0.04)" }}
@@ -312,6 +323,7 @@ export function ChatAssistant() {
                 </div>
               </div>
               <button 
+                aria-label="Close chat"
                 onClick={() => setIsOpen(false)}
                 className="text-white/40 hover:text-white hover:bg-white/[0.08] transition-all p-2 border border-transparent hover:border-white/[0.1]"
               >
@@ -468,11 +480,13 @@ export function ChatAssistant() {
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  aria-label="Message"
                   placeholder="Type a message..."
-                  className="w-full bg-transparent text-white/90 text-[14px] font-normal focus:outline-none py-3.5 px-4 placeholder:text-white/25"
+                  className="w-full bg-transparent text-white/90 text-base md:text-[14px] font-normal focus:outline-none py-3.5 px-4 placeholder:text-white/25"
                 />
                 <button 
                   type="submit" 
+                  aria-label="Send message"
                   disabled={isLoading || !input.trim()}
                   className="mr-2 p-2.5 bg-white/[0.08] text-white/60 hover:bg-cyan-400/[0.2] hover:text-cyan-400 transition-all duration-200 disabled:opacity-20 disabled:hover:bg-transparent flex items-center justify-center shrink-0 border border-white/[0.1] hover:border-white/[0.25]"
                 >

@@ -22,38 +22,23 @@ const pixelify = Pixelify_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://dhruvitnavadiya.vercel.app"),
-  title: "Dhruvit Navadiya — AI Automation Engineer & Agentic Systems Developer",
+  title: {
+    default: "Dhruvit Navadiya | AI Automation Engineer",
+    template: "%s | Dhruvit Navadiya",
+  },
   description:
-    "Portfolio of Dhruvit Navadiya — AI Automation Engineer specializing in multi-agent systems, agentic AI platforms, and production automation backends. Featuring 15 production projects — including an end-to-end 3PL fulfilment operations platform — an AI-powered chatbot assistant, and interactive 3D experiences.",
-  keywords: [
-    "Dhruvit Navadiya",
-    "AI Automation Engineer",
-    "Agentic Systems",
-    "Multi-Agent AI",
-    "Python Automation",
-    "Freelance AI Engineer",
-    "Full Stack Developer",
-    "Next.js",
-    "Python",
-    "Portfolio",
-  ],
+    "Freelance AI automation engineer building agentic systems, warehouse and finance automation for e-commerce and 3PL teams. See 15 projects.",
   authors: [{ name: "Dhruvit Navadiya" }],
+  // The share image comes from src/app/opengraph-image.png
   openGraph: {
-    title: "Dhruvit Navadiya — AI Automation Engineer",
+    title: "Dhruvit Navadiya | AI Automation Engineer",
     description:
-      "Explore 15 production AI projects including a 3PL logistics AI platform, an interactive AI chatbot, and a premium dark-themed portfolio built with Next.js, Three.js, and Framer Motion.",
+      "Agentic systems, warehouse and finance automation for e-commerce and 3PL teams.",
     type: "website",
-    url: "https://dhruvitnavadiya.vercel.app",
-    images: [
-      "https://res.cloudinary.com/dz12pywzs/image/upload/v1766372535/Copy_of_Copy_of_Webinar_Keynote_Presentation_1_ljemzi.jpg",
-    ],
+    url: "/",
+    siteName: "Dhruvit Navadiya",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Dhruvit Navadiya — AI Automation Engineer",
-    description:
-      "Portfolio featuring 15 AI projects, an agentic chatbot assistant, and immersive 3D experiences.",
-  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

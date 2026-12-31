@@ -459,7 +459,7 @@ export function Hero3D() {
           <h1 className="text-[clamp(3.5rem,13vw,11rem)] font-bold leading-[0.92] tracking-tighter text-white text-center">
             <span className="block overflow-hidden">
               <motion.span {...slideUp(0.5)} className="block">Dhruvit</motion.span>
-            </span>
+            </span>{" "}
             <span className="block overflow-hidden">
               <motion.span {...slideUp(0.65)} className="block">Navadiya</motion.span>
             </span>

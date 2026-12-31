@@ -676,6 +676,15 @@ function ProjectFullView({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const lenis = useLenis();
   const lastIndex = project.images.length - 1;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  /* move focus into the dialog, and give it back on close */
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => opener?.focus({ preventScroll: true });
+  }, []);
 
   /* lock body scroll + pause Lenis smooth scroll while the modal is open */
   useEffect(() => {
@@ -696,6 +705,20 @@ function ProjectFullView({
       if (lightboxOpen) setLightboxOpen(false);
       else onClose();
     }
+    if (e.key === "Tab" && dialogRef.current) {
+      /* keep Tab inside the dialog (or the lightbox, when it is open) */
+      const scope = dialogRef.current.querySelector("[data-lightbox]") ?? dialogRef.current;
+      const items = [...scope.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)")]
+        .filter((el) => el.getClientRects().length > 0);
+      const first = items[0];
+      const last = items[items.length - 1];
+      const current = document.activeElement;
+      if (!first) return;
+      if (!scope.contains(current) || current === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }
     if (e.key === "ArrowUp" || e.key === "ArrowLeft") goPrev();
     if (e.key === "ArrowDown" || e.key === "ArrowRight") goNext();
   }, [onClose, lightboxOpen, goPrev, goNext]);
@@ -707,6 +730,10 @@ function ProjectFullView({
 
   return (
     <motion.div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={project.title}
       data-lenis-prevent
       className="fixed inset-0 z-[100] bg-black overflow-y-auto lg:overflow-hidden flex flex-col lg:flex-row"
       initial={{ opacity: 0 }}
@@ -716,7 +743,9 @@ function ProjectFullView({
     >
       {/* Close button */}
       <button
+        ref={closeRef}
         onClick={onClose}
+        aria-label="Close project"
         className="fixed lg:absolute top-4 right-4 lg:top-6 lg:left-6 z-50 w-10 h-10 border border-white/10 bg-black/50 backdrop-blur-md flex items-center justify-center hover:border-white/25 hover:bg-white/[0.05] transition-all"
       >
         <X className="w-4 h-4 text-white/50" />
@@ -959,6 +988,7 @@ function ProjectFullView({
       <AnimatePresence>
         {lightboxOpen && project.images[activeImage].src && (
           <motion.div
+            data-lightbox
             className="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center backdrop-blur-xl"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -967,6 +997,7 @@ function ProjectFullView({
           >
             <button
               onClick={() => setLightboxOpen(false)}
+              aria-label="Close image"
               className="absolute top-6 right-6 z-50 w-12 h-12 border border-white/20 bg-black/50 backdrop-blur-md flex items-center justify-center hover:border-white/40 hover:bg-white/[0.1] transition-all rounded-full cursor-pointer"
             >
               <X className="w-5 h-5 text-white/80" />
@@ -1053,7 +1084,10 @@ function BentoCard({
 
         <div className="my-auto py-2">
           <h3 className="text-xl md:text-2xl lg:text-3xl font-bold text-white group-hover:text-white transition-colors duration-300 tracking-tight leading-tight shadow-black/50 drop-shadow-lg">
-            {project.title}
+            {/* The click bubbles to the card; the button makes it reachable by keyboard */}
+            <button type="button" aria-haspopup="dialog" className="text-left cursor-pointer">
+              {project.title}
+            </button>
           </h3>
           <p className="text-[14px] text-white/70 group-hover:text-white mt-3 transition-colors duration-500 max-w-sm">
             {project.short}

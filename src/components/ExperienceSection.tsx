@@ -198,9 +198,9 @@ export function ExperienceSection() {
                         <span className="text-[10px] font-mono text-white/45 tracking-wider mb-1.5 block">
                           {exp.date}
                         </span>
-                        <h4 className="text-lg md:text-xl font-bold text-white/70 mb-1">
+                        <p className="text-lg md:text-xl font-bold text-white/70 mb-1">
                           {exp.company}
-                        </h4>
+                        </p>
                         <span className="text-xs font-mono text-white/20 uppercase tracking-widest flex items-center gap-2 mt-3">
                           <exp.icon className="w-3.5 h-3.5" />
                           {exp.location}

@@ -325,7 +325,7 @@ export function SkillsSection() {
 
                 {/* The Icon itself */}
                 <div className="relative z-10 w-8 h-8 md:w-12 md:h-12 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                  <Icon className="w-full h-full" style={{ color: item.color || '#ffffff' }} />
+                  <Icon aria-hidden="true" className="w-full h-full" style={{ color: item.color || '#ffffff' }} />
                 </div>
               </div>
             );

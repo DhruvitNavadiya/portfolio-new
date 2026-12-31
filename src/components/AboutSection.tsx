@@ -206,8 +206,8 @@ export function AboutSection() {
                   src="/portrait.png"
                   alt="Dhruvit Navadiya"
                   fill
+                  sizes="(min-width: 768px) 440px, (min-width: 640px) 300px, 240px"
                   className="object-cover object-top"
-                  priority
                 />
                 {/* Bottom fade */}
                 <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black via-black/60 to-transparent" />
@@ -232,7 +232,7 @@ export function AboutSection() {
 
             {/* Quote */}
             <motion.p
-              className="text-center text-white/30 text-xs md:text-sm leading-relaxed font-light italic max-w-sm mt-4"
+              className="text-center text-white/30 text-xs md:text-sm leading-relaxed font-light italic max-w-[calc(100vw-3rem)] sm:max-w-sm mt-4"
               style={{ y: textY }}
               initial={{ opacity: 0, y: 10 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}

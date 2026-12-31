@@ -97,7 +97,7 @@ export function ContactSection() {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.1, duration: 0.7 }}
           >
-            Initialize <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 to-white/10">Contact</span>
+            Contact <span className="text-transparent bg-clip-text bg-gradient-to-r from-white/70 to-white/10">Me</span>
           </motion.h2>
           
           <motion.p
@@ -227,10 +227,11 @@ export function ContactSection() {
                     type="text" 
                     name="name" 
                     id="name" 
+                    autoComplete="name"
                     required 
                     placeholder="John Doe"
                     disabled={isSubmitting}
-                    className="bg-black/50 border border-white/10 rounded-none px-4 py-3.5 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan-400/30 focus:bg-white/[0.02] transition-all duration-200 focus:shadow-[0_0_20px_rgba(6,182,212,0.04)] disabled:opacity-50"
+                    className="bg-black/50 border border-white/10 rounded-none px-4 py-3.5 text-base md:text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan-400/30 focus:bg-white/[0.02] transition-all duration-200 focus:shadow-[0_0_20px_rgba(6,182,212,0.04)] disabled:opacity-50"
                   />
                 </div>
                 <div className="flex-1 flex flex-col gap-2">
@@ -239,16 +240,17 @@ export function ContactSection() {
                     type="email" 
                     name="email" 
                     id="email" 
+                    autoComplete="email"
                     required 
                     placeholder="john@example.com"
                     disabled={isSubmitting}
-                    className="bg-black/50 border border-white/10 rounded-none px-4 py-3.5 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan-400/30 focus:bg-white/[0.02] transition-all duration-200 focus:shadow-[0_0_20px_rgba(6,182,212,0.04)] disabled:opacity-50"
+                    className="bg-black/50 border border-white/10 rounded-none px-4 py-3.5 text-base md:text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan-400/30 focus:bg-white/[0.02] transition-all duration-200 focus:shadow-[0_0_20px_rgba(6,182,212,0.04)] disabled:opacity-50"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="message" className="text-[11px] text-white/40 uppercase tracking-widest">{">"} {">"} Payload (Message)</label>
+                <label htmlFor="message" className="text-[11px] text-white/40 uppercase tracking-widest">{">"} {">"} Message</label>
                 <textarea 
                   name="message" 
                   id="message" 
@@ -256,7 +258,7 @@ export function ContactSection() {
                   rows={5}
                   placeholder="What are we building?"
                   disabled={isSubmitting}
-                  className="bg-black/50 border border-white/10 rounded-none px-4 py-3.5 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan-400/30 focus:bg-white/[0.02] transition-all duration-200 resize-none focus:shadow-[0_0_20px_rgba(6,182,212,0.04)] disabled:opacity-50"
+                  className="bg-black/50 border border-white/10 rounded-none px-4 py-3.5 text-base md:text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan-400/30 focus:bg-white/[0.02] transition-all duration-200 resize-none focus:shadow-[0_0_20px_rgba(6,182,212,0.04)] disabled:opacity-50"
                 />
               </div>
 
@@ -266,13 +268,16 @@ export function ContactSection() {
                 className="mt-4 relative group overflow-hidden bg-white text-black font-semibold text-sm uppercase tracking-widest py-4 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-[0_0_30px_rgba(255,255,255,0.08)]"
               >
                 <span className="relative z-10 flex items-center justify-center gap-2">
-                  {isSubmitting ? "TRANSMITTING..." : "EXECUTE_SEND"}
+                  {isSubmitting ? "Sending…" : "Send message"}
                 </span>
                 <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
               </button>
 
               {submitStatus === "error" && (
-                <p className="text-red-400 text-sm text-center mt-2 animate-pulse">{">"} {">"} Error sequence. Transmission failed.</p>
+                <p role="alert" className="text-red-400 text-sm text-center mt-2">
+                  Your message wasn&apos;t sent. Please try again, or email{" "}
+                  <a href="mailto:navadiyadhruvit@gmail.com" className="underline">navadiyadhruvit@gmail.com</a>.
+                </p>
               )}
             </form>
           )}

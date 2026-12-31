@@ -132,17 +132,17 @@ export function Footer() {
             {/* Personal Details Grid */}
             <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-8 py-10 border-t border-white/[0.08] mb-8 text-center md:text-left">
               <div>
-                <h4 className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mb-3">Location</h4>
+                <h3 className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mb-3">Location</h3>
                 <p className="text-sm text-white/70">Surat, India</p>
                 <p className="text-xs text-white/40 mt-1">Available for Remote Work</p>
               </div>
               <div>
-                <h4 className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mb-3">Contact</h4>
+                <h3 className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mb-3">Contact</h3>
                 <a href="mailto:navadiyadhruvit@gmail.com" className="block text-sm text-white/70 hover:text-white transition-colors">navadiyadhruvit@gmail.com</a>
                 <a href="tel:+919099645594" className="block text-sm text-white/70 hover:text-white transition-colors mt-1">+91 9099645594</a>
               </div>
               <div className="md:text-right">
-                <h4 className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mb-3">Upwork</h4>
+                <h3 className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mb-3">Upwork</h3>
                 <a href="https://www.upwork.com/freelancers/~01c62dbeb138533025" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white transition-colors group">
                   View Freelance Profile
                   <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -163,16 +163,16 @@ export function Footer() {
                 </div>
 
                 {/* Center: Socials */}
-                <div className="flex items-center gap-8">
-                  <a href="https://github.com/dhruvitnavadiya" target="_blank" rel="noopener noreferrer" className="text-white/30 hover:text-white transition-colors duration-300">
+                <div className="flex items-center gap-2">
+                  <a href="https://github.com/dhruvitnavadiya" target="_blank" rel="noopener noreferrer" className="p-3.5 text-white/30 hover:text-white transition-colors duration-300">
                     <Github className="w-4 h-4" />
                     <span className="sr-only">GitHub</span>
                   </a>
-                  <a href="https://www.linkedin.com/in/dhruvit-navadiya/" target="_blank" rel="noopener noreferrer" className="text-white/30 hover:text-white transition-colors duration-300">
+                  <a href="https://www.linkedin.com/in/dhruvit-navadiya/" target="_blank" rel="noopener noreferrer" className="p-3.5 text-white/30 hover:text-white transition-colors duration-300">
                     <Linkedin className="w-4 h-4" />
                     <span className="sr-only">LinkedIn</span>
                   </a>
-                  <a href="mailto:navadiyadhruvit@gmail.com" className="text-white/30 hover:text-white transition-colors duration-300">
+                  <a href="mailto:navadiyadhruvit@gmail.com" className="p-3.5 text-white/30 hover:text-white transition-colors duration-300">
                     <Mail className="w-4 h-4" />
                     <span className="sr-only">Email</span>
                   </a>
