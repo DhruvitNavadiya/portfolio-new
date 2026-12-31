@@ -2,22 +2,15 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@vercel/analytics/next"
-import { Inter_Tight, Pixelify_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import LenisProvider from "@/components/providers/lenis-provider";
 
-// Default font
-const interTight = Inter_Tight({
+// Bundled rather than fetched, so a build never depends on Google Fonts answering
+const interTight = localFont({
+  src: "./fonts/InterTight-latin.woff2",
   variable: "--font-inter-tight",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
-
-// Special font for headings
-const pixelify = Pixelify_Sans({
-  variable: "--font-pixelify",
-  subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -47,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${interTight.variable} ${pixelify.variable} antialiased`}
+        className={`${interTight.variable} antialiased`}
       >
         <LenisProvider>
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>

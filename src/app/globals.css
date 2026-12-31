@@ -3,7 +3,6 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --font-inter-tight: "Inter Tight", sans-serif;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -49,10 +48,6 @@ body,
   font-family: var(--font-inter-tight);
   -webkit-font-smoothing: antialiased; /* makes it look smoother */
   -moz-osx-font-smoothing: grayscale;
-}
-
-.font-pixelify {
-  font-family: var(--font-pixelify);
 }
 
 @theme inline {
